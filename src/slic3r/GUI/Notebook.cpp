@@ -16,10 +16,24 @@ namespace {
 constexpr int btn_width_icon      = 40;
 constexpr int btn_width_label_min = 48;
 constexpr int btn_width_label_max = 136;
-constexpr int btn_height          = 36;
+constexpr int btn_height          = 30;
+constexpr int btn_gap             = 3;  // space around each tab pill
+constexpr int btn_radius          = 8;
 }; // namespace
 
 wxDEFINE_EVENT(wxCUSTOMEVT_NOTEBOOK_SEL_CHANGED, wxCommandEvent);
+
+// inactive tab: no background, dimmed label that lights up on hover
+static StateColor tab_bg()
+{
+    return StateColor(std::pair{wxColour(22, 25, 25), (int) StateColor::Hovered},
+                      std::pair{wxColour(11, 12, 13), (int) StateColor::Normal});
+}
+static StateColor tab_text()
+{
+    return StateColor(std::pair{wxColour(244, 246, 245), (int) StateColor::Hovered},
+                      std::pair{wxColour(141, 150, 147), (int) StateColor::Normal});
+}
 
 ButtonsListCtrl::ButtonsListCtrl(wxWindow *parent, wxBoxSizer* side_tools) :
     wxControl(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE | wxTAB_TRAVERSAL)
@@ -49,7 +63,7 @@ ButtonsListCtrl::ButtonsListCtrl(wxWindow *parent, wxBoxSizer* side_tools) :
     // a horizontal box sizer (instead of a flex grid) so the tab buttons can
     // shrink Chrome-style when the window is too narrow
     m_buttons_sizer = new wxBoxSizer(wxHORIZONTAL);
-    m_sizer->Add(m_buttons_sizer, 1, wxALIGN_CENTER_VERTICAL | wxLEFT | wxBOTTOM, m_btn_margin);
+    m_sizer->Add(m_buttons_sizer, 1, wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP | wxBOTTOM, em * btn_gap / 10);
 
     if (side_tools != NULL) {
         for (size_t idx = 0; idx < side_tools->GetItemCount(); idx++) {
@@ -154,39 +168,27 @@ void ButtonsListCtrl::SetSelection(int sel)
 {
     if (m_selection == sel)
         return;
-    // BBS: change button color
-    wxColour selected_btn_bg("#00AE42");    // Gradient #00AE42
     if (m_selection >= 0) {
-        StateColor bg_color = StateColor(
-        std::pair{wxColour(107, 107, 107), (int) StateColor::Hovered},
-        std::pair{wxColour(59, 68, 70), (int) StateColor::Normal});
-        m_pageButtons[m_selection]->SetBackgroundColor(bg_color);
-        StateColor text_color = StateColor(
-        std::pair{wxColour(254,254, 254), (int) StateColor::Normal}
-        );
+        m_pageButtons[m_selection]->SetBackgroundColor(tab_bg());
         m_pageButtons[m_selection]->SetSelected(false);
-        m_pageButtons[m_selection]->SetTextColor(text_color);
+        m_pageButtons[m_selection]->SetTextColor(tab_text());
     }
     m_selection = sel;
-
-    StateColor bg_color = StateColor(
-        std::pair{wxColour(0, 174, 66), (int) StateColor::Hovered},
-        std::pair{wxColour(0,174, 66), (int) StateColor::Normal});
-    m_pageButtons[m_selection]->SetBackgroundColor(bg_color);
-
-    StateColor text_color = StateColor(
-        std::pair{wxColour(254, 254, 254), (int) StateColor::Normal}
-        );
+    // active tab: green label on a soft green pill
+    m_pageButtons[m_selection]->SetBackgroundColor(StateColor(
+        std::pair{wxColour(6, 44, 21), (int) StateColor::Hovered},
+        std::pair{wxColour(4, 34, 16), (int) StateColor::Normal}));
     m_pageButtons[m_selection]->SetSelected(true);
-    m_pageButtons[m_selection]->SetTextColor(text_color);
-    
+    m_pageButtons[m_selection]->SetTextColor(StateColor(
+        std::pair{wxColour(46, 199, 102), (int) StateColor::Hovered},
+        std::pair{wxColour(0, 174, 66), (int) StateColor::Normal}));
     Refresh();
 }
 
 bool ButtonsListCtrl::InsertPage(size_t n, const wxString &text, bool bSelect /* = false*/, const std::string &bmp_name /* = ""*/, const std::string &inactive_bmp_name)
 {
     Button * btn = new Button(this, text.empty() ? text : " " + text, bmp_name, wxNO_BORDER);
-    btn->SetCornerRadius(0);
+    btn->SetCornerRadius(em_unit(this) * btn_radius / 10);
 
     // always show the tab name as a tooltip so the user can identify a tab
     // by hovering even when it is shrunk and the label is truncated with an ellipsis.
@@ -206,14 +208,8 @@ bool ButtonsListCtrl::InsertPage(size_t n, const wxString &text, bool bSelect /*
         btn->SetMaxSize({btn_width_label_max * em / 10, btn_height * em / 10});
     }
 
-    StateColor bg_color = StateColor(
-        std::pair{wxColour(107, 107, 107), (int) StateColor::Hovered},
-        std::pair{wxColour(59, 68, 70), (int) StateColor::Normal});
-
-    btn->SetBackgroundColor(bg_color);
-    StateColor text_color = StateColor(
-        std::pair{wxColour(254,254, 254), (int) StateColor::Normal});
-    btn->SetTextColor(text_color);
+    btn->SetBackgroundColor(tab_bg());
+    btn->SetTextColor(tab_text());
     btn->SetInactiveIcon(inactive_bmp_name);
     btn->SetSelected(false);
     btn->Bind(wxEVT_BUTTON, [this, btn](wxCommandEvent& event) {
@@ -232,7 +228,7 @@ bool ButtonsListCtrl::InsertPage(size_t n, const wxString &text, bool bSelect /*
     // Labeled tabs get proportion 1 so they share the tab region equally (Chrome style)
     // Icon-only stay fixed (proportion 0) at their own min size
     wxSizerFlags flags = text.empty() ? wxSizerFlags(0) : wxSizerFlags(1);
-    m_buttons_sizer->Insert(n, btn, flags.Align(wxALIGN_CENTER_VERTICAL));
+    m_buttons_sizer->Insert(n, btn, flags.Align(wxALIGN_CENTER_VERTICAL).Border(wxRIGHT, em * btn_gap / 10));
     m_sizer->Layout();
     return true;
 }

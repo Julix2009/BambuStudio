@@ -2813,24 +2813,38 @@ void MainFrame::update_side_button_style()
         std::pair<wxColour, int>(wxColour(0, 174, 66), StateColor::Normal)
     );
 
+    // slice: dark pill with a thin edge; print stays the green primary button
+    const StateColor pill_bg(std::pair<wxColour, int>(wxColour(15, 17, 17), StateColor::Disabled),
+                             std::pair<wxColour, int>(wxColour(12, 14, 14), StateColor::Pressed),
+                             std::pair<wxColour, int>(wxColour(28, 31, 31), StateColor::Hovered),
+                             std::pair<wxColour, int>(wxColour(19, 21, 21), StateColor::Normal));
+    const StateColor pill_border(std::pair<wxColour, int>(wxColour(28, 31, 31), StateColor::Disabled),
+                                 std::pair<wxColour, int>(wxColour(0, 174, 66), StateColor::Hovered),
+                                 std::pair<wxColour, int>(wxColour(38, 44, 43), StateColor::Normal));
+    for (SideButton *b : {m_slice_btn, m_slice_option_btn}) {
+        b->SetBackgroundColor(pill_bg);
+        b->SetBorderColor(pill_border);
+    }
+    const int radius = FromDIP(9);
+
     m_slice_btn->SetTextLayout(SideButton::EHorizontalOrientation::HO_Left, FromDIP(15));
-    m_slice_btn->SetCornerRadius(FromDIP(12));
+    m_slice_btn->SetCornerRadius(radius);
     m_slice_btn->SetExtraSize(wxSize(FromDIP(38), FromDIP(10)));
     m_slice_btn->SetMinSize(wxSize(-1, FromDIP(24)));
 
     m_slice_option_btn->SetTextLayout(SideButton::EHorizontalOrientation::HO_Center);
-    m_slice_option_btn->SetCornerRadius(FromDIP(12));
+    m_slice_option_btn->SetCornerRadius(radius);
     m_slice_option_btn->SetExtraSize(wxSize(FromDIP(10), FromDIP(10)));
     m_slice_option_btn->SetIconOffset(FromDIP(2));
     m_slice_option_btn->SetMinSize(wxSize(FromDIP(24), FromDIP(24)));
 
     m_print_btn->SetTextLayout(SideButton::EHorizontalOrientation::HO_Left, FromDIP(15));
-    m_print_btn->SetCornerRadius(FromDIP(12));
+    m_print_btn->SetCornerRadius(radius);
     m_print_btn->SetExtraSize(wxSize(FromDIP(38), FromDIP(10)));
     m_print_btn->SetMinSize(wxSize(-1, FromDIP(24)));
 
     m_print_option_btn->SetTextLayout(SideButton::EHorizontalOrientation::HO_Center);
-    m_print_option_btn->SetCornerRadius(FromDIP(12));
+    m_print_option_btn->SetCornerRadius(radius);
     m_print_option_btn->SetExtraSize(wxSize(FromDIP(10), FromDIP(10)));
     m_print_option_btn->SetIconOffset(FromDIP(2));
     m_print_option_btn->SetMinSize(wxSize(FromDIP(24), FromDIP(24)));

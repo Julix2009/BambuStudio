@@ -82,7 +82,7 @@ private:
     wxAuiToolBarItem* m_undo_item;
     wxAuiToolBarItem* m_redo_item;
     wxAuiToolBarItem* m_calib_item;
-    wxAuiToolBarItem* maximize_btn;
+    wxAuiToolBarItem* maximize_btn{ nullptr };
 
     wxBitmap m_publish_bitmap;
     wxBitmap m_publish_disable_bitmap;

@@ -33,7 +33,7 @@ body.hypr-home #MenuBtnBlock { display: none !important; }
 /* startup animation (hypr.js), in the spirit of the Claude Code app and WidgetDeck */
 #HyprSplash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
     background: radial-gradient(ellipse 120% 100% at 50% 45%, #07140c, #020403); }
-#HyprSplash:not(.on) > * { visibility: hidden; }
+#HyprSplash:not(.on) > :not(.wait) { visibility: hidden; }
 #HyprSplash .stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; white-space: nowrap; }
 #HyprSplash .stage > * { position: absolute; left: 0; top: 0; }
 #HyprSplash .logo { width: 112px; height: 112px; overflow: visible; will-change: transform; }
@@ -54,3 +54,12 @@ body.hypr-home #MenuBtnBlock { display: none !important; }
 #HyprSplash .g2 { right: -18vmax; bottom: -30vmax; }
 #HyprSplash .g3 { left: calc(50% - 31vmax); top: calc(50% - 31vmax); }
 html.hypr-splashing, html.hypr-splashing body { overflow: hidden !important; }
+#HyprSplash .wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+#HyprSplash .wait svg { width: 112px; height: 112px; }
+#HyprSplash .wait svg rect { fill: var(--h-accent); }
+#HyprSplash .wait svg path { fill: #fff; }
+#HyprSplash .wait .bar { position: absolute; top: 150px; width: 160px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.1); overflow: hidden; }
+#HyprSplash .wait .bar i { display: block; height: 100%; width: 100%; background: var(--h-accent); transform-origin: 0 50%;
+    transform: scaleX(.04); transition: transform 5s cubic-bezier(.1,.6,.3,1); }
+#HyprSplash.loading .wait .bar i { transform: scaleX(.85); }
+#HyprSplash .wait.full .bar i { transform: scaleX(1); transition: transform .25s ease-out; }

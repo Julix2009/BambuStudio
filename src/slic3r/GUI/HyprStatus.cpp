@@ -22,6 +22,7 @@ std::string hypr_status_script()
     msg["command"]   = "hypr_status";
     msg["connected"] = false;
     msg["name"]      = "";
+    msg["ready"]     = wxGetApp().hypr_ready(); // repeats hypr_ready for a page that loaded late
 
     if (MachineObject *obj = manager->get_selected_machine()) {
         msg["name"] = obj->get_dev_name();

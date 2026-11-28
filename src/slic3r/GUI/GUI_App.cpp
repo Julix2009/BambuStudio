@@ -2187,6 +2187,17 @@ void GUI_App::hypr_finish_network()
         check_privacy_version(0);
         fetch_minors_decisions();
     }
+    // let the follow-up work queued above run before the animation starts
+    m_hypr_ready_timer.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { hypr_notify_ready(); });
+    m_hypr_ready_timer.StartOnce(500);
+}
+
+void GUI_App::hypr_notify_ready()
+{
+    m_hypr_ready = true;
+    // the start page plays its animation once the app is idle (hypr.js)
+    if (mainframe && mainframe->m_webview)
+        mainframe->m_webview->RunScript("window.postMessage({command: 'hypr_ready'})");
 }
 
 void GUI_App::restart_networking()

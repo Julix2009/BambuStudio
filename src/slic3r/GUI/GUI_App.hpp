@@ -908,7 +908,11 @@ public:
     void            hypr_start_network_async();
     void            hypr_finish_network();
     wxTimer         m_hypr_net_timer;
+    wxTimer         m_hypr_ready_timer;
     bool            m_hypr_module_loaded{false}; // set on the main thread once the worker is done
+    bool            m_hypr_ready{false};         // startup work on the GUI thread is done
+    bool            hypr_ready() const { return m_hypr_ready; }
+    void            hypr_notify_ready();
     void            check_config_updates_from_updater();
     void            check_config_updates_from_menu();
 

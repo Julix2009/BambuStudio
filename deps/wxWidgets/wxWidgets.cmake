@@ -6,7 +6,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     endif ()
     set(_wx_toolkit "-DwxBUILD_TOOLKIT=gtk${_gtk_ver}")
     set(_wx_private_font "-DwxUSE_PRIVATE_FONTS=1")
-    set(_wx_egl "-DwxUSE_GLCANVAS_EGL=OFF")
+    set(_wx_egl "-DwxUSE_GLCANVAS_EGL=ON")
 else ()
     set(_wx_egl "")
 endif()
@@ -25,7 +25,10 @@ endif ()
 
 bambustudio_add_cmake_project(wxWidgets
     GIT_REPOSITORY "https://github.com/bambulab/wxWidgets"
-    GIT_TAG master
+    # pinned, so that the patch below keeps applying
+    GIT_TAG 988b1d16116b18285384f79e7baac386f7a5cc06
+    # Wayland: GL subsurface position and popup menus (skipped if already applied)
+    PATCH_COMMAND sh -c "git apply --reverse --check ${CMAKE_CURRENT_LIST_DIR}/0002-wayland-fixes.patch 2>/dev/null || git apply --ignore-whitespace ${CMAKE_CURRENT_LIST_DIR}/0002-wayland-fixes.patch"
     DEPENDS ${PNG_PKG} ${ZLIB_PKG} ${EXPAT_PKG} ${TIFF_PKG} ${JPEG_PKG}
     CMAKE_ARGS
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5

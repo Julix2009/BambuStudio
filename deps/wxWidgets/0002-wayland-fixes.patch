@@ -1,0 +1,122 @@
+diff --git a/include/wx/unix/glegl.h b/include/wx/unix/glegl.h
+index ccdd302e36..2c8221ea4d 100644
+--- a/include/wx/unix/glegl.h
++++ b/include/wx/unix/glegl.h
+@@ -76,6 +76,10 @@ public:
+     virtual bool SwapBuffers() wxOVERRIDE;
+ 
+ 
++    // Wayland: keep the GL subsurface in sync with the widget
++    void UpdateSubsurface();
++    void HideSubsurface();
++
+     // X11-specific methods
+     // --------------------
+ 
+diff --git a/src/gtk/window.cpp b/src/gtk/window.cpp
+index 2497cf9344..a8ee54101c 100644
+--- a/src/gtk/window.cpp
++++ b/src/gtk/window.cpp
+@@ -5751,6 +5751,16 @@ void wxPopupMenuPositionCallback( GtkMenu *menu,
+         rect = wxDisplay(data.menu->GetInvokingWindow()).GetClientArea();
+ 
+     wxPoint pos = data.pos;
++    // On Wayland the position is relative to the toplevel window while the
++    // display rectangle is global, so clamping would move the menu away. The
++    // compositor keeps popups on screen by itself.
++    if ( strcmp(G_OBJECT_TYPE_NAME(gdk_display_get_default()),
++                "GdkWaylandDisplay") == 0 )
++    {
++        *x = pos.x;
++        *y = pos.y;
++        return;
++    }
+     if ( pos.x < rect.x )
+         pos.x = rect.x;
+     if ( pos.y < rect.y )
+diff --git a/src/unix/glegl.cpp b/src/unix/glegl.cpp
+index 7e78b9897d..4545e80e5f 100644
+--- a/src/unix/glegl.cpp
++++ b/src/unix/glegl.cpp
+@@ -442,6 +442,21 @@ static void gtk_glcanvas_size_callback(GtkWidget *widget,
+     int scale = gtk_widget_get_scale_factor(widget);
+     wl_egl_window_resize(win->m_wlEGLWindow, win->m_width * scale,
+                          win->m_height * scale, 0, 0);
++    // The layout may have moved us, and the scale may differ on a new monitor.
++    win->UpdateSubsurface();
++}
++
++// A subsurface is not hidden together with its widget, do it explicitly. The
++// next eglSwapBuffers() attaches a buffer again and makes it reappear.
++static void gtk_glcanvas_unmap_callback(GtkWidget *, wxGLCanvasEGL *win)
++{
++    win->HideSubsurface();
++}
++
++static void gtk_glcanvas_map_callback(GtkWidget *widget, wxGLCanvasEGL *win)
++{
++    win->UpdateSubsurface();
++    gtk_widget_queue_draw(widget);
+ }
+ 
+ } // extern "C"
+@@ -503,6 +518,10 @@ bool wxGLCanvasEGL::CreateSurface()
+                                  &wl_frame_listener, this);
+         g_signal_connect(m_widget, "size-allocate",
+                          G_CALLBACK(gtk_glcanvas_size_callback), this);
++        g_signal_connect(m_widget, "unmap",
++                         G_CALLBACK(gtk_glcanvas_unmap_callback), this);
++        g_signal_connect(m_widget, "map",
++                         G_CALLBACK(gtk_glcanvas_map_callback), this);
+     }
+ #endif
+ 
+@@ -515,8 +534,48 @@ bool wxGLCanvasEGL::CreateSurface()
+     return true;
+ }
+ 
++void wxGLCanvasEGL::UpdateSubsurface()
++{
++#ifdef GDK_WINDOWING_WAYLAND
++    if ( !m_wlSubsurface )
++        return;
++
++    GdkWindow *window = GTKGetDrawingWindow();
++    if ( !window )
++        return;
++
++    int x, y;
++    gdk_window_get_origin(window, &x, &y);
++    wl_subsurface_set_position(m_wlSubsurface, x, y);
++    wl_surface_set_buffer_scale(m_wlSurface, gdk_window_get_scale_factor(window));
++
++    // The new position only takes effect when the parent surface commits.
++    gtk_widget_queue_draw(gtk_widget_get_toplevel(m_widget));
++#endif
++}
++
++void wxGLCanvasEGL::HideSubsurface()
++{
++#ifdef GDK_WINDOWING_WAYLAND
++    if ( !m_wlSurface )
++        return;
++
++    wl_surface_attach(m_wlSurface, NULL, 0, 0);
++    wl_surface_commit(m_wlSurface);
++#endif
++}
++
+ wxGLCanvasEGL::~wxGLCanvasEGL()
+ {
++#ifdef GDK_WINDOWING_WAYLAND
++    // The widget outlives us and still emits signals while being destroyed.
++    if ( m_wlSubsurface && m_widget )
++    {
++        g_signal_handlers_disconnect_by_func(m_widget, (gpointer)gtk_glcanvas_size_callback, this);
++        g_signal_handlers_disconnect_by_func(m_widget, (gpointer)gtk_glcanvas_unmap_callback, this);
++        g_signal_handlers_disconnect_by_func(m_widget, (gpointer)gtk_glcanvas_map_callback, this);
++    }
++#endif
+     if ( m_config && m_config != ms_glEGLConfig )
+         delete m_config;
+     if ( m_surface )

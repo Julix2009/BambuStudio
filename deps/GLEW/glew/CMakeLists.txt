@@ -3,17 +3,21 @@ project(GLEW)
 
 find_package(OpenGL REQUIRED)
 
-# we do not support wayland for now
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    if(OpenGL_EGL_FOUND)
-        message(STATUS "building GLEW for EGL (hope that wxWidgets agrees, otherwise you won't have any output!)")
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DGLEW_EGL")
-    endif()
+# EGL is also used on Linux, it is required for native Wayland
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT OpenGL_EGL_FOUND)
+    message(FATAL_ERROR "EGL not found, install the EGL development package")
+endif()
+if(OpenGL_EGL_FOUND AND NOT APPLE AND NOT WIN32)
+    message(STATUS "building GLEW for EGL (hope that wxWidgets agrees, otherwise you won't have any output!)")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DGLEW_EGL")
 endif()
 
 add_library(GLEW src/glew.c)
 target_include_directories(GLEW PRIVATE include/)
 target_link_libraries(GLEW PUBLIC OpenGL::GL)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_libraries(GLEW PUBLIC OpenGL::EGL)
+endif()
 
 if (NOT BUILD_SHARED_LIBS)
     target_compile_definitions(GLEW PUBLIC GLEW_STATIC)

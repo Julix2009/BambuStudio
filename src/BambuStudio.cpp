@@ -1733,10 +1733,10 @@ int CLI::run(int argc, char **argv)
     perf_startup_begin("startup.cli_run");
 
 #ifdef __WXGTK__
-    // On Linux, wxGTK has no support for Wayland, and the app crashes on
-    // startup if gtk3 is used. This env var has to be set explicitly to
-    // instruct the window manager to fall back to X server mode.
-    ::setenv("GDK_BACKEND", "x11", /* replace */ true);
+    // Run natively on Wayland (sharp with fractional/HiDPI scaling) and fall
+    // back to X11. Needs wxWidgets and GLEW built with EGL, see deps/.
+    // Override with GDK_BACKEND=x11 if something misbehaves.
+    ::setenv("GDK_BACKEND", "wayland,x11", /* replace */ false);
 
     ::setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "1", /* replace */ false);
 

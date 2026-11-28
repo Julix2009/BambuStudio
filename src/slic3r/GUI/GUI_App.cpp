@@ -3813,9 +3813,9 @@ bool GUI_App::on_init_inner()
     {
         PERF_TRACE("startup.init_network");
         copy_network_if_available();
-        if (wxGetEnv("BAMBU_HYPR_FAST_NET", nullptr))
-            hypr_start_network_async(); // window and profiles load in the meantime
-        else
+        // with BAMBU_HYPR_FAST_NET the plugin loads on a worker started after the
+        // profiles: its dlopen holds the loader lock and would slow them down
+        if (!wxGetEnv("BAMBU_HYPR_FAST_NET", nullptr))
             on_init_network();
     }
 
@@ -3905,6 +3905,11 @@ bool GUI_App::on_init_inner()
         PERF_TRACE("startup.create_mainframe");
         mainframe = new MainFrame();
     }
+    // The plugin's dlopen holds the dynamic loader lock for ~1.4 s and slows
+    // down whatever else loads libraries meanwhile, so start it once the main
+    // window exists. It then finishes behind the startup animation.
+    if (wxGetEnv("BAMBU_HYPR_FAST_NET", nullptr))
+        hypr_start_network_async();
     // hide settings tabs after first Layout
     if (is_editor()) {
         mainframe->select_tab(size_t(0));

@@ -904,6 +904,11 @@ public:
     bool            check_networking_version();
     void            cancel_networking_install();
     void            restart_networking();
+    // Hyprland fork: load the network plugin on a worker thread during startup
+    void            hypr_start_network_async();
+    void            hypr_finish_network();
+    wxTimer         m_hypr_net_timer;
+    bool            m_hypr_module_loaded{false}; // set on the main thread once the worker is done
     void            check_config_updates_from_updater();
     void            check_config_updates_from_menu();
 

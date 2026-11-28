@@ -2152,6 +2152,43 @@ int GUI_App::install_plugin(std::string name, std::string package_name, InstallP
     return 0;
 }
 
+void GUI_App::hypr_start_network_async()
+{
+    const bool        validate_cert = !app_config->get_bool("ignore_module_cert");
+    const std::string directory     = data_dir();
+    m_hypr_net_timer.Bind(wxEVT_TIMER, [this](wxTimerEvent &) { hypr_finish_network(); });
+    std::thread([this, validate_cert, directory] {
+        PERF_TRACE("startup.network_async");
+        // dlopen of the 128 MB plugin and its agent creation, ~3 s together
+        const bool loaded = Slic3r::NetworkAgent::initialize_network_module(false, validate_cert) == 0;
+        if (loaded)
+            Slic3r::NetworkAgent::prepare_agent(directory);
+        CallAfter([this, loaded] {
+            m_hypr_module_loaded = loaded;
+            hypr_finish_network();
+        });
+    }).detach();
+}
+
+void GUI_App::hypr_finish_network()
+{
+    if (is_closing())
+        return;
+    // the main thread part needs the window; startup may still be running
+    if (!mainframe || !plater_ || !m_post_initialized) {
+        m_hypr_net_timer.StartOnce(150);
+        return;
+    }
+    PERF_TRACE("startup.network_attach");
+    restart_networking(); // reuses the loaded module and adopts the prepared agent
+    // post_init() skipped this while the agent was still loading: it fetches
+    // the account's printers, which reconnects the last used one
+    if (is_user_login()) {
+        check_privacy_version(0);
+        fetch_minors_decisions();
+    }
+}
+
 void GUI_App::restart_networking()
 {
     BOOST_LOG_TRIVIAL(info) << boost::format("enter, mainframe %1%")%mainframe;
@@ -3776,7 +3813,10 @@ bool GUI_App::on_init_inner()
     {
         PERF_TRACE("startup.init_network");
         copy_network_if_available();
-        on_init_network();
+        if (wxGetEnv("BAMBU_HYPR_FAST_NET", nullptr))
+            hypr_start_network_async(); // window and profiles load in the meantime
+        else
+            on_init_network();
     }
 
     if (m_agent && m_agent->is_user_login()) {
@@ -4098,7 +4138,14 @@ void GUI_App::copy_network_if_available()
 
 bool GUI_App::on_init_network(bool try_backup)
 {
-    int  load_agent_dll       = Slic3r::NetworkAgent::initialize_network_module(false, !app_config->get_bool("ignore_module_cert"));
+    // The plugin must not be initialized twice (its file transfer module ends
+    // the process), so take the module the startup worker already loaded.
+    int load_agent_dll;
+    if (m_hypr_module_loaded) {
+        m_hypr_module_loaded = false;
+        load_agent_dll       = 0;
+    } else
+        load_agent_dll = Slic3r::NetworkAgent::initialize_network_module(false, !app_config->get_bool("ignore_module_cert"));
     bool create_network_agent = false;
 __retry:
     if (!load_agent_dll) {

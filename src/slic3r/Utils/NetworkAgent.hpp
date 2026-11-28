@@ -148,6 +148,9 @@ public:
     static std::string get_libpath_in_current_directory(std::string library_name);
     static int initialize_network_module(bool using_backup = false, bool validate_cert = true);
     static int unload_network_module();
+    // Hyprland fork: create the plugin's agent ahead of time on a worker thread
+    // (it takes ~1.7 s); the next NetworkAgent for the same directory adopts it.
+    static void prepare_agent(const std::string &log_dir);
 #if defined(_MSC_VER) || defined(_WIN32)
     static HMODULE get_bambu_source_entry();
 #else

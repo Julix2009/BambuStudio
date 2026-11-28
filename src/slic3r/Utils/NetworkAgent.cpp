@@ -11,6 +11,8 @@
 #include "slic3r/Utils/BBLUtil.hpp"
 #include "NetworkAgent.hpp"
 
+#include <mutex>
+
 #include "slic3r/Utils/FileTransferUtils.hpp"
 #include "slic3r/Utils/CertificateVerify.hpp"
 #include "libslic3r/Log.hpp"
@@ -44,6 +46,9 @@ static void* source_module = NULL;
 func_check_debug_consistent         NetworkAgent::check_debug_consistent_ptr = nullptr;
 func_get_version                    NetworkAgent::get_version_ptr = nullptr;
 func_create_agent                   NetworkAgent::create_agent_ptr = nullptr;
+static std::mutex  s_prepared_mutex;
+static void       *s_prepared_agent = nullptr;
+static std::string s_prepared_dir;
 func_destroy_agent                  NetworkAgent::destroy_agent_ptr = nullptr;
 func_init_log                       NetworkAgent::init_log_ptr = nullptr;
 func_set_config_dir                 NetworkAgent::set_config_dir_ptr = nullptr;
@@ -172,9 +177,26 @@ func_post_device_region             NetworkAgent::post_device_region_ptr       =
 func_get_minors_decisions           NetworkAgent::get_minors_decisions_ptr     = nullptr;
 func_get_child_registration_key     NetworkAgent::get_child_registration_key_ptr = nullptr;
 
+void NetworkAgent::prepare_agent(const std::string &log_dir)
+{
+    if (!create_agent_ptr)
+        return;
+    void *agent = create_agent_ptr(log_dir);
+    std::lock_guard<std::mutex> lock(s_prepared_mutex);
+    s_prepared_agent = agent;
+    s_prepared_dir   = log_dir;
+}
+
 NetworkAgent::NetworkAgent(std::string log_dir)
 {
-    if (create_agent_ptr) {
+    {
+        std::lock_guard<std::mutex> lock(s_prepared_mutex);
+        if (s_prepared_agent && s_prepared_dir == log_dir) {
+            network_agent    = s_prepared_agent;
+            s_prepared_agent = nullptr;
+        }
+    }
+    if (!network_agent && create_agent_ptr) {
         network_agent = create_agent_ptr(log_dir);
     }
     BOOST_LOG_TRIVIAL(info) << KV(log_key::network_agent, network_agent) << "create_agent_ptr=" << create_agent_ptr;

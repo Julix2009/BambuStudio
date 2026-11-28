@@ -667,7 +667,7 @@ ExpandButtonHolder::ExpandButtonHolder(wxWindow* parent, wxWindowID id, const wx
     : wxPanel(parent, id, pos, size)
 {
 #ifdef __APPLE__
-    SetBackgroundColour(wxColour("#2D2D30"));
+    SetBackgroundColour(wxColour("#0B0C0D"));
 #else
     SetBackgroundColour(wxColour("#3B4446"));
 #endif

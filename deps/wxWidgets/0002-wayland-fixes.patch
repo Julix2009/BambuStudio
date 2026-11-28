@@ -35,7 +35,7 @@ index 2497cf9344..a8ee54101c 100644
          pos.x = rect.x;
      if ( pos.y < rect.y )
 diff --git a/src/unix/glegl.cpp b/src/unix/glegl.cpp
-index 7e78b9897d..4545e80e5f 100644
+index 7e78b9897d..14e5f16344 100644
 --- a/src/unix/glegl.cpp
 +++ b/src/unix/glegl.cpp
 @@ -442,6 +442,21 @@ static void gtk_glcanvas_size_callback(GtkWidget *widget,
@@ -60,7 +60,23 @@ index 7e78b9897d..4545e80e5f 100644
  }
  
  } // extern "C"
-@@ -503,6 +518,10 @@ bool wxGLCanvasEGL::CreateSurface()
+@@ -496,13 +511,25 @@ bool wxGLCanvasEGL::CreateSurface()
+         wl_surface_set_buffer_scale(m_wlSurface, scale);
+         m_wlEGLWindow = wl_egl_window_create(m_wlSurface, w * scale,
+                                              h * scale);
++        // The config has an alpha channel, so without this the compositor
++        // blends the canvas with whatever is behind it.
++#ifndef EGL_PRESENT_OPAQUE_EXT
++#define EGL_PRESENT_OPAQUE_EXT 0x31DF
++#endif
++        const char *exts = eglQueryString(m_display, EGL_EXTENSIONS);
++        const EGLAttrib opaque[] = { EGL_PRESENT_OPAQUE_EXT, EGL_TRUE, EGL_NONE };
++        const bool can_opaque = exts && strstr(exts, "EGL_EXT_present_opaque");
+         m_surface = eglCreatePlatformWindowSurface(m_display, *m_config,
+-                                                   m_wlEGLWindow, NULL);
++                                                   m_wlEGLWindow, can_opaque ? opaque : NULL);
+         m_wlFrameCallbackHandler = wl_surface_frame(surface);
+         wl_callback_add_listener(m_wlFrameCallbackHandler,
                                   &wl_frame_listener, this);
          g_signal_connect(m_widget, "size-allocate",
                           G_CALLBACK(gtk_glcanvas_size_callback), this);
@@ -71,7 +87,7 @@ index 7e78b9897d..4545e80e5f 100644
      }
  #endif
  
-@@ -515,8 +534,48 @@ bool wxGLCanvasEGL::CreateSurface()
+@@ -515,8 +542,48 @@ bool wxGLCanvasEGL::CreateSurface()
      return true;
  }
  

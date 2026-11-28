@@ -1,6 +1,6 @@
 body
 {
-	background-color:#242428;
+	background-color:#050606;
 	color: #B3B3B5;
 }
 
@@ -34,12 +34,12 @@ a
 
 .Text_TitleBoard
 {
-	border-bottom: 1px solid #54545A;
+	border-bottom: 1px solid #2A2F2E;
 }
 
 .LeftProcessBar
 {
-	border-left: 2px solid #4C4C55;
+	border-left: 2px solid #2C3131;
 }
 
 .ProcessBarSelected
@@ -49,20 +49,20 @@ a
 
 .Block_BKGA
 {
-	background-color:#36363C;
+	background-color:#151717;
 }
 
 .InfoBlock
 {
-	background-color:#36363C;
+	background-color:#151717;
 }
 
 .File_Board
 {
-	background-color:#242428;
+	background-color:#050606;
 }
 
 .FileItem
 {
-	background-color:#36363C;
+	background-color:#151717;
 }

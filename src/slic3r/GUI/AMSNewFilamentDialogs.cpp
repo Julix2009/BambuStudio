@@ -258,7 +258,7 @@ static wxBitmap _make_filament_card_bitmap(wxWindow* ctx, const Slic3r::GUI::Fil
 #endif
     wxMemoryDC dc(bmp);
     const bool dark_mode = wxGetApp().dark_mode();
-    // gray_bg matches the collapsed combo fill (StateColor(248,248,248) => #36363C in dark)
+    // gray_bg matches the collapsed combo fill (StateColor(248,248,248) => #151717 in dark)
     // so the card blends seamlessly; otherwise a plain white / dark card background.
     const wxColour bg = gray_bg ? (dark_mode ? wxColour(0x36, 0x36, 0x3C) : wxColour(0xF8, 0xF8, 0xF8))
                                 : (dark_mode ? wxColour(0x2D, 0x2D, 0x31) : *wxWHITE);
@@ -385,7 +385,7 @@ void AMSNewOfficialFilamentDlg::create()
                                   0, nullptr, wxCB_READONLY);
     m_combo_link->SetMinSize(wxSize(FromDIP(360), FromDIP(56)));
     // Light-gray rounded box, no visible border (border == fill); the gray auto-adapts
-    // to dark mode (#F8F8F8 -> #36363C) via StateColor. A single Normal entry also
+    // to dark mode (#F8F8F8 -> #151717) via StateColor. A single Normal entry also
     // drops the read-only combo's default green hover/focus states.
     m_combo_link->SetCornerRadius(FromDIP(8));
     StateColor combo_gray(std::make_pair(wxColour(248, 248, 248), (int)StateColor::Normal));

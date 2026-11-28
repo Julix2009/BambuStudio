@@ -378,6 +378,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/Monitor.cpp
     GUI/Monitor.hpp
     GUI/WebViewDialog.cpp
+    GUI/HyprStatus.cpp
+    GUI/HyprStatus.hpp
     GUI/WebViewDialog.hpp
     GUI/WebViewSecurity.hpp
     GUI/PrinterWebView.cpp
@@ -909,7 +911,12 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     FIND_LIBRARY(WAYLAND_EGL_LIBRARIES    NAMES wayland-egl)
     FIND_LIBRARY(WAYLAND_CLIENT_LIBRARIES NAMES wayland-client)
     find_package(CURL REQUIRED)
-    target_link_libraries(libslic3r_gui ${DBUS_LIBRARIES} OSMesa)
+    target_link_libraries(libslic3r_gui ${DBUS_LIBRARIES})
+    # Mesa 25.1 dropped OSMesa; nothing calls it directly, GLFW loads it at runtime
+    find_library(OSMESA_LIBRARY NAMES OSMesa)
+    if (OSMESA_LIBRARY)
+        target_link_libraries(libslic3r_gui ${OSMESA_LIBRARY})
+    endif ()
     target_link_libraries(libslic3r_gui
         OpenGL::EGL
         ${WAYLAND_SERVER_LIBRARIES}

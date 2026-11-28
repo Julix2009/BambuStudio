@@ -783,6 +783,19 @@ FanControlPopupNew::FanControlPopupNew(wxWindow* parent, MachineObject* obj, con
 
     CreateDuct();
 
+#ifdef __WXGTK__
+    // Tiling window managers draw no title bar, so the dialog needs its own way out.
+    auto close_button = new Button(this, _L("Close"));
+    close_button->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Close(); });
+    m_sizer_main->Add(close_button, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, FromDIP(16));
+    Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& evt) {
+        if (evt.GetKeyCode() == WXK_ESCAPE)
+            Close();
+        else
+            evt.Skip();
+    });
+#endif
+
     SetSizer(m_sizer_main);
     Layout();
     Fit();

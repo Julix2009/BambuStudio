@@ -1,33 +1,25 @@
 #!/usr/bin/env bash
-# Build inside an Ubuntu 24.04 distrobox (same base as upstream CI).
-# Host requirement: sudo pacman -S --needed podman distrobox
-#   ./hypr/build.sh          full build (deps + app)
-#   ./hypr/build.sh app      rebuild the app only
+# Native build on Arch Linux into deps/build-arch and build-arch.
+# Arch packages: see hypr/README.md
+#   ./hypr/build.sh          dependencies + app
+#   ./hypr/build.sh app      app only
 set -euo pipefail
-
-BOX=bambu-build
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+export CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-12}
 
-for tool in podman distrobox; do
-    command -v "$tool" >/dev/null || { echo "missing: $tool (sudo pacman -S --needed podman distrobox)"; exit 1; }
-done
-
-case "${1:-all}" in
-    all) flags=-dsir ;;
-    app) flags=-sir ;;
-    *) echo "usage: $0 [all|app]"; exit 1 ;;
-esac
-
-if ! podman container exists "$BOX"; then
-    distrobox create --yes --name "$BOX" --image docker.io/library/ubuntu:24.04
+if [ "${1:-all}" = all ]; then
+    cmake -S deps -B deps/build-arch -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DDEP_WX_GTK3=ON
+    cmake --build deps/build-arch
 fi
 
-distrobox enter "$BOX" -- bash -euo pipefail -c '
-    cd "$1"
-    sudo ./BuildLinux.sh -u
-    sudo apt-get install -y libwayland-dev wayland-protocols libegl1-mesa-dev \
-        libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libsoup-3.0-dev
-    ./BuildLinux.sh "$2"
-' _ "$ROOT" "$flags"
+cmake -S . -B build-arch -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$ROOT/deps/build-arch/destdir/usr/local" \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DSLIC3R_STATIC=1 -DSLIC3R_GTK=3 \
+    -DBBL_RELEASE_TO_PUBLIC=1 -DBBL_INTERNAL_TESTING=0
+cmake --build build-arch --target BambuStudio
 
+# package: binary, bundled ffmpeg libs and resources in build-arch/package
+(cd build-arch && chmod +x src/BuildLinuxImage.sh && ROOT="$ROOT" ./src/BuildLinuxImage.sh >/dev/null)
 echo "Run: $ROOT/hypr/run.sh"

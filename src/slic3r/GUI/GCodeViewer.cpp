@@ -422,7 +422,10 @@ namespace Slic3r {
                 const bool b_advanced_gcode_viewer_enabled = p_ogl_manager->is_advanced_gcode_viewer_enabled();
                 const bool b_dirty = m_b_advanced_gcode_viewer_enabled != b_advanced_gcode_viewer_enabled;
                 if (!m_p_renderer || b_dirty) {
-                    if (p_ogl_manager) {
+                    // Only use GL once the app initialized it with its own context
+                    // current. Initializing here would compile the shaders into
+                    // whatever context GTK or WebKit left current.
+                    if (p_ogl_manager && p_ogl_manager->is_gl_initialized()) {
                         if (p_ogl_manager->init_gl()) {
                             const auto& gl_version = p_ogl_manager->get_gl_info().get_formated_gl_version();
                             if (b_advanced_gcode_viewer_enabled && gl_version >= 31) {

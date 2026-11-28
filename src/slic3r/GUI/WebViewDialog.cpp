@@ -1,4 +1,5 @@
 #include "WebViewDialog.hpp"
+#include "HyprStatus.hpp"
 #include "WebViewSecurity.hpp"
 
 #include "I18N.hpp"
@@ -393,7 +394,17 @@ WebViewPanel::WebViewPanel(wxWindow *parent)
 
 WebViewPanel::~WebViewPanel()
 {
+    m_hypr_timer.Bind(wxEVT_TIMER, [this](wxTimerEvent &) {
+        if (!m_browser || !IsShownOnScreen())
+            return;
+        const std::string script = Slic3r::GUI::hypr_status_script();
+        if (!script.empty())
+            WebView::RunScript(m_browser, wxString::FromUTF8(script));
+    });
+    m_hypr_timer.Start(2500);
+
     BOOST_LOG_TRIVIAL(trace) << "Start";
+    m_hypr_timer.Stop();
     SetEvtHandlerEnabled(false);
 
     delete m_tools_menu;

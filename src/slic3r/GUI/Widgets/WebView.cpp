@@ -44,6 +44,8 @@ typedef struct _JSCValue JSCValue;
 struct WebKitJavascriptResult;
 #endif
 extern "C" {
+WEBKIT_API void
+webkit_web_view_set_background_color(WebKitWebView *web_view, const GdkRGBA *rgba);
 #if defined(BBL_WEBKITGTK_4_1)
 WEBKIT_API void
 webkit_web_view_evaluate_javascript                  (WebKitWebView             *web_view,
@@ -1333,6 +1335,14 @@ wxWebView *WebView::CreateWebView(wxWindow *parent, wxString const &url, wxStrin
             delete webView;
             webView = make_fake_webview(parent, name);
         }
+#if defined __linux__
+        // Paint black until the page is loaded, instead of flashing white.
+        if (Slic3r::GUI::wxGetApp().dark_mode())
+            if (auto *native = static_cast<WebKitWebView *>(webView->GetNativeBackend())) {
+                const GdkRGBA black{0, 0, 0, 1};
+                webkit_web_view_set_background_color(native, &black);
+            }
+#endif
         webView->SetUserAgent(wxString::Format("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) BBL-Slicer/v%s (%s) BBL-Language/%s",
                                                SLIC3R_VERSION, Slic3r::GUI::wxGetApp().dark_mode() ? "dark" : "light", language_code.mb_str()));
 #endif

@@ -1,0 +1,54 @@
+/* Hyprland fork: black theme and start page hero, loaded after the stock styles */
+:root { --h-accent: #00ae42; --h-panel: #0b0c0c; --h-edge: #202424; --h-dim: #7d8583; }
+html, body { background: #000 !important; color: #f4f6f5; }
+#HyprHero {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    margin: 4px 12px 18px; padding: 40px 20px 28px; border: 1px solid var(--h-edge); border-radius: 14px;
+    background: radial-gradient(ellipse 70% 90% at 50% 115%, rgba(0,174,66,.24), transparent 70%), var(--h-panel);
+    animation: h-rise .9s cubic-bezier(.16,1,.3,1) backwards;
+}
+#HyprHero h2 { margin: 0; font-weight: 200; font-size: 40px; letter-spacing: .04em; }
+#HyprHero p { margin: 8px 0 0; color: var(--h-dim); }
+#HyprStats { display: flex; flex-wrap: wrap; justify-content: center; gap: 52px; margin-top: 30px; }
+#HyprStats:empty { display: none; }
+#HyprStats b { display: block; font-weight: 300; font-size: 30px; }
+#HyprStats span { font: 10px monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--h-dim); }
+#HyprActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+#HyprActions button {
+    min-width: 200px; padding: 12px 20px; border: 0; border-radius: 6px; cursor: pointer;
+    font-weight: 600; color: #fff; background: rgba(255,255,255,.09); transition: .25s;
+}
+#HyprActions button.primary { background: var(--h-accent); }
+#HyprActions button:hover { filter: brightness(1.18); transform: translateY(-1px); }
+body.hypr-home #MenuBtnBlock { display: none !important; }
+#HomeFullArea > div:not(#HyprHero) { animation: h-rise 1s .12s cubic-bezier(.16,1,.3,1) backwards; }
+.FileItem, .HotModelPiece, .MakerlabItem {
+    border: 1px solid var(--h-edge) !important; border-radius: 10px !important; overflow: hidden;
+    background: var(--h-panel); transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .3s;
+}
+.FileItem:hover, .HotModelPiece:hover, .MakerlabItem:hover { transform: translateY(-4px); border-color: var(--h-accent) !important; }
+.searchBar { background: var(--h-panel) !important; border-color: var(--h-edge) !important; }
+@keyframes h-rise { from { opacity: 0; transform: translateY(26px); } }
+
+/* startup animation, shown once per app start inside the start page */
+#HyprSplash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer; background: #000;
+    display: flex; align-items: center; justify-content: center; }
+#HyprSplash .bed { position: absolute; left: 50%; top: 58%; width: 220vw; height: 90vh; margin-left: -110vw;
+    transform-origin: 50% 0; opacity: 0;
+    background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 35% 70% at 50% 0, #000, transparent); }
+#HyprSplash .horizon { position: absolute; left: 15%; right: 15%; top: 58%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--h-accent), transparent); }
+#HyprSplash .aura { position: absolute; left: 50%; top: 42%; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,174,66,.22), transparent 62%); }
+#HyprSplash .stage { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: -8vh; }
+#HyprSplash svg { width: 132px; height: 132px; overflow: visible; }
+#HyprSplash .word { margin-top: 40px; font-weight: 200; font-size: 32px; white-space: nowrap; display: flex; }
+#HyprSplash .word span { display: inline-block; margin: 0 .26em; }
+#HyprSplash .sub { margin-top: 12px; font-size: 11px; letter-spacing: .55em; padding-left: .55em; color: var(--h-dim); }
+#HyprSplash .load { position: absolute; bottom: 8vh; left: 50%; width: 240px; margin-left: -120px; height: 1px;
+    background: rgba(255,255,255,.12); overflow: hidden; }
+#HyprSplash .load i { display: block; width: 80px; height: 1px; background: var(--h-accent);
+    animation: h-load 1.1s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes h-load { from { transform: translateX(-80px); } to { transform: translateX(240px); } }

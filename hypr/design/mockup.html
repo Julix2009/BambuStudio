@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bambu Studio Entwurf</title>
+<style>
+:root{--accent:#00ae42;--bg:#000;--panel:#0b0c0c;--card:#131515;--hover:#1c1f1f;--edge:#202424;--text:#f4f6f5;--dim:#7d8583;
+ --soft:color-mix(in srgb,var(--accent) 15%,transparent);--mono:'JetBrains Mono','JetBrainsMono Nerd Font',ui-monospace,monospace;--sans:'Google Sans','Inter','Noto Sans',sans-serif;--serif:'Noto Serif',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px var(--sans);user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{display:grid;grid-template-columns:52px 280px minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr);gap:10px;height:100%;padding:10px}
+@media(max-width:1100px){#app{grid-template-columns:52px 240px minmax(0,1fr)}#info{display:none!important}}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;min-height:0}
+#rail{display:flex;flex-direction:column;gap:8px;padding:14px 6px}
+#rail button{height:40px;border-radius:9px;color:var(--dim);display:grid;place-items:center;position:relative}
+#rail button:hover{background:var(--card);color:var(--text)}
+#rail button.on{background:var(--soft);color:var(--accent)}
+#rail button.on:before{content:'';position:absolute;left:-6px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--accent)}
+#rail svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#side,#info{display:flex;flex-direction:column;gap:8px;overflow:auto}
+#side{padding:10px}
+h1{font-size:15px;display:flex;align-items:center;gap:8px;padding:2px 4px 10px;border-bottom:1px solid var(--edge)}
+h1 i{width:14px;height:14px;border-radius:4px;background:var(--accent)}
+.label{font:10.5px var(--mono);color:var(--dim);padding:6px 4px 0;letter-spacing:.05em}
+.item{background:var(--card);border:1px solid transparent;border-radius:10px;padding:9px 11px;display:flex;align-items:center;gap:9px;transition:.15s}
+.item:hover{background:var(--hover);border-color:var(--edge);transform:translateY(-1px)}
+.item b{font:600 12px var(--mono)}.item span{margin-left:auto;color:var(--dim)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #fff3}
+main{display:flex;flex-direction:column;gap:6px;min-width:0}
+#tabs{display:flex;gap:6px;align-items:center}
+.tab{font:600 12px var(--mono);color:var(--dim);padding:7px 16px;border-top:2px solid transparent;border-radius:0 0 8px 8px}
+.tab:hover{color:var(--text)}.tab.on{color:var(--text);background:var(--panel);border-top-color:var(--accent)}
+.primary{margin-left:auto;background:var(--accent);color:#07120e;font-weight:700;border-radius:9px;padding:8px 18px;transition:transform .15s,box-shadow .15s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px var(--soft)}
+.pill{background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:7px 12px}.pill:hover{border-color:var(--accent)}
+#view{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,var(--card),var(--panel) 70%)}
+#view svg{width:min(80%,640px)}
+#tools{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--edge);border-radius:11px;white-space:nowrap}
+#tools button{padding:6px 11px;border-radius:7px}#tools button:hover{background:var(--soft);color:var(--accent)}
+.card{padding:12px;display:flex;flex-direction:column;gap:7px;flex:none}
+.row{display:flex;justify-content:space-between;gap:8px}.dim{color:var(--dim);font:10.5px var(--mono)}
+.meter{height:8px;background:var(--hover);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
+.big{font:600 26px var(--mono)}
+.ams{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ams div{height:54px;border-radius:8px;border:1px solid var(--edge)}
+#colors{position:fixed;right:18px;bottom:18px;display:flex;gap:7px;align-items:center;padding:8px 11px;background:var(--card);border:1px solid var(--edge);border-radius:12px;z-index:20}
+#colors button{width:18px;height:18px;border-radius:50%}#colors button.on{outline:2px solid var(--text);outline-offset:2px}
+#splash{position:fixed;inset:0;z-index:10;overflow:hidden;cursor:pointer;background:#000;display:grid;place-items:center}
+#splash[hidden]{display:none}
+#bed{position:absolute;left:50%;top:56%;width:220vw;height:90vh;translate:-50% 0;transform-origin:50% 0;
+ background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:64px 64px;
+ -webkit-mask-image:radial-gradient(ellipse 35% 70% at 50% 0,#000,transparent);mask-image:radial-gradient(ellipse 35% 70% at 50% 0,#000,transparent)}
+#horizon{position:absolute;left:15%;right:15%;top:56%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+#aura{position:absolute;left:50%;top:40%;width:760px;height:760px;margin:-380px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%)}
+#stage{position:relative;display:flex;flex-direction:column;align-items:center}
+#logo{width:148px;height:148px;overflow:visible}
+#word{margin-top:46px;font:200 34px var(--sans);white-space:nowrap;display:flex}
+#word span{display:inline-block;white-space:pre;margin:0 .26em}
+#sub{margin-top:14px;font:400 11px var(--sans);letter-spacing:.55em;text-transform:uppercase;color:var(--dim);padding-left:.55em}
+#load{position:absolute;bottom:8vh;left:50%;translate:-50% 0;width:260px;text-align:center}
+#bar{height:1px;background:#ffffff1f;overflow:hidden}#bar i{display:block;height:100%;background:var(--accent);transform-origin:0 50%}
+#state{margin-top:12px;font:10px var(--mono);letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+
+#app.home{grid-template-columns:52px 240px minmax(0,1fr)}
+#app.home>#side,#app.home>main,#app.home>#info{display:none!important}
+#app:not(.home)>#nav,#app:not(.home)>#start{display:none}
+#nav{display:flex;flex-direction:column;gap:2px;padding:12px}
+#nav .me{display:flex;align-items:center;gap:10px;padding:4px 6px 16px;margin-bottom:8px;border-bottom:1px solid var(--edge)}
+#nav .me i{width:34px;height:34px;border-radius:50%;background:var(--soft);border:1px solid var(--accent)}
+#nav button{text-align:left;padding:10px 11px;border-radius:9px;color:var(--dim)}
+#nav button:hover{background:var(--card);color:var(--text)}#nav button.on{background:var(--soft);color:var(--accent)}
+#start{overflow:auto;display:flex;flex-direction:column;gap:10px;min-width:0}
+.hero{position:relative;flex:none;min-height:330px;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:46px 20px 26px;text-align:center;
+ background:radial-gradient(ellipse 70% 90% at 50% 110%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--panel)}
+.hero h2{font:200 40px var(--sans);letter-spacing:.04em}.hero p{color:var(--dim);margin-top:8px}
+.stats{display:flex;gap:56px;margin:34px 0 auto;flex-wrap:wrap;justify-content:center}
+.stats b{display:block;font:300 30px var(--sans)}.stats span{font:10px var(--mono);letter-spacing:.16em;color:var(--dim)}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+.actions button{min-width:210px;padding:12px 20px;border-radius:6px;font-weight:600;transition:.25s}
+.actions .a{background:var(--accent);color:#fff}.actions .b{background:#ffffff14;backdrop-filter:blur(8px)}
+.actions button:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:14px 4px 2px}.sec h3{font:500 17px var(--sans)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;flex:none}
+.model{overflow:hidden;cursor:pointer;transition:.3s cubic-bezier(.16,1,.3,1)}
+.model:hover{transform:translateY(-4px);border-color:var(--accent)}
+.model div{height:130px;display:grid;place-items:center;background:linear-gradient(160deg,var(--hover),var(--panel))}
+.model svg{width:70px;fill:none;stroke:var(--accent);stroke-width:1.4}
+.model p{padding:10px 12px 2px;font-weight:600}.model small{display:block;padding:0 12px 11px;color:var(--dim);font:10.5px var(--mono)}
+</style></head><body>
+<div id="app" class="home">
+ <nav id="rail" class="panel">
+  <button class="on" title="Start"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
+  <button title="Vorbereiten"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  <button title="Vorschau"><svg viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg></button>
+  <button title="Drucker"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M10 9v3h4V9M7 16h10"/></svg></button>
+  <button title="Filament"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+ </nav>
+ <aside id="nav" class="panel"><div class="me"><i></i><b>Mein Konto</b></div><button class="on">Start</button><button>Zuletzt geöffnet</button><button>Online-Modelle</button><button>MakerLab</button><button>Druckverlauf</button><button>Handbuch</button></aside><section id="start"><div class="panel hero"><h2>Servus.</h2><p>Drucki ist bereit.</p><div class="stats"><div><b>26°</b><span>DÜSEN</span></div><div><b>24°</b><span>DRUCKBETT</span></div><div><b>22 %</b><span>AMS FEUCHTE</span></div><div><b>100 %</b><span>LETZTER DRUCK</span></div></div><div class="actions"><button class="a" id="new">Neues Projekt</button><button class="b">Projekt öffnen</button></div></div><div class="sec"><h3>Zuletzt geöffnet</h3><span class="dim">ALLE ›</span></div><div class="grid"><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>test-cube.stl</p><small>heute · 20 min · 9,9 g</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Wandhaken</p><small>gestern · 1 h 50 min</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Kabelklemme</p><small>Montag · 44 min</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Halterung</p><small>letzte Woche · 2 h</small></article></div><div class="sec"><h3>Online-Modelle</h3><span class="dim">MAKERWORLD ›</span></div><div class="grid"><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Werkzeugkiste</p><small>Beispiel</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Stifthalter</p><small>Beispiel</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Kopfhörerständer</p><small>Beispiel</small></article><article class="panel model"><div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div><p>Vasenmodus</p><small>Beispiel</small></article></div></section>
+ <aside id="side" class="panel">
+  <h1><i></i>Bambu Studio</h1>
+  <div class="label">DRUCKER</div><div class="item"><b>Bambu Lab X2D</b><span>0.4 / 0.4</span></div>
+  <div class="item"><b>Textured PEI</b><span>Platte</span></div>
+  <div class="label">FILAMENT</div>
+  <div class="item"><i class="dot" style="background:#cfe0f0"></i><b>A1 · PLA</b><span>Haupt</span></div>
+  <div class="item"><i class="dot" style="background:#111"></i><b>A2 · PETG</b><span>Neben</span></div>
+  <div class="label">PROZESS</div><div class="item"><b>0.20 mm Standard</b><span>▾</span></div>
+  <div class="item"><b>Schichthöhe</b><span>0.20 mm</span></div><div class="item"><b>Wände</b><span>2</span></div>
+  <div class="item"><b>Füllung</b><span>15 %</span></div><div class="item"><b>Stützen</b><span>aus</span></div>
+ </aside>
+ <main>
+  <div id="tabs"><button class="tab on">Vorbereiten</button><button class="tab">Vorschau</button><button class="tab">Drucker</button><button class="pill" style="margin-left:auto">Slicen</button><button class="primary" style="margin:0">Drucken</button></div>
+  <div id="view" class="panel">
+   <svg viewBox="0 0 600 360">
+    <path d="M300 90L560 215 300 345 40 215Z" fill="var(--card)" stroke="var(--edge)" stroke-width="2"/>
+    <g stroke="var(--edge)" fill="none"><path d="M235 121L495 248M170 153L430 280M105 184L365 313M365 121L105 248M430 153L170 280M495 184L235 313"/></g>
+    <path d="M300 120L370 155 300 190 230 155Z" fill="color-mix(in srgb,var(--accent) 100%,#fff 15%)"/>
+    <path d="M230 155L300 190V270L230 235Z" fill="color-mix(in srgb,var(--accent) 70%,#000)"/>
+    <path d="M370 155L300 190V270L370 235Z" fill="color-mix(in srgb,var(--accent) 50%,#000)"/>
+   </svg>
+   <div id="tools"><button>Bewegen</button><button>Drehen</button><button>Skalieren</button><button>Anordnen</button><button>Text</button></div>
+  </div>
+ </main>
+ <aside id="info" style="display:flex">
+  <div class="panel card"><div class="row"><b>Drucki</b><span style="color:var(--accent)">● bereit</span></div><div class="dim">letzter Druck: fertig</div><div class="meter"><i style="width:100%"></i></div></div>
+  <div class="panel card"><div class="dim">DÜSE L / R</div><div class="big">26° <span class="dim">/ 27°</span></div><div class="row dim"><span>BETT 24°</span><span>KAMMER 23°</span></div></div>
+  <div class="panel card"><div class="dim">AMS · 22 % FEUCHTE</div><div class="ams"><div style="background:#cfe0f0"></div><div style="background:#0d0d0d"></div><div style="background:#111"></div><div style="background:#f4f4f4"></div></div></div>
+  <div class="panel card" style="flex:1;min-height:140px"><div class="dim">KAMERA</div><div style="flex:1;border-radius:8px;background:var(--card);display:grid;place-items:center;color:var(--dim)">▶ Livebild</div></div>
+ </aside>
+</div>
+<div id="splash"></div>
+<div id="colors"><span class="dim">Akzent</span></div>
+<script>
+const EXPO='cubic-bezier(.16,1,.3,1)',INOUT='cubic-bezier(.76,0,.24,1)',POP=EXPO;
+const splash=document.getElementById('splash');let run=0,timers=[];
+// Die vier Teile des Bambu-Lab-Zeichens (resources/images/BambuStudio.svg)
+const PARTS=[
+ ['M35.0999 73.4637V26.7924H61.6615V63.0147Z',0,-34],
+ ['M65.7826 26.7924V50.1337L92.3441 60.5939V26.7924Z',34,0],
+ ['M65.7826 54.5925V101.264H92.3441V65.0528Z',0,34],
+ ['M35.0999 101.264V77.9339L61.6615 67.4736V101.264Z',-34,0]];
+function play(){
+ const me=++run;timers.forEach(clearTimeout);timers=[];
+ splash.getAnimations({subtree:true}).forEach(a=>a.cancel());splash.hidden=false;
+ splash.innerHTML=`<div id="aura"></div><div id="bed"></div><div id="horizon"></div>
+ <div id="stage"><svg id="logo" viewBox="0 0 128 128">
+  <rect class="tile" width="128" height="128" rx="28" fill="var(--accent)"/>
+  <rect class="line" x=".6" y=".6" width="126.8" height="126.8" rx="28" fill="none" stroke="var(--accent)" stroke-width="1" pathLength="1" stroke-dasharray="1"/>
+  ${PARTS.map(p=>`<path class="part" d="${p[0]}" fill="#fff"/>`).join('')}
+ </svg><div id="word">${[...'BAMBU LAB'].map(c=>`<span>${c}</span>`).join('')}</div><div id="sub">Studio</div></div>
+ <div id="load"><div id="bar"><i></i></div><div id="state">Profile werden geladen</div></div>`;
+ const $=q=>splash.querySelectorAll(q),go=(el,frames,delay,duration,easing=EXPO)=>el.animate(frames,{delay,duration,easing,fill:'both'});
+ go($('#horizon')[0],[{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:.9}],0,1100);
+ go($('#bed')[0],[{transform:'perspective(520px) rotateX(64deg) translateY(-64px)',opacity:0},{transform:'perspective(520px) rotateX(64deg) translateY(0)',opacity:1}],100,2600);
+ go($('.line')[0],[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1}],150,900,INOUT);
+ $('.part').forEach((el,i)=>go(el,[{transform:`translate(${PARTS[i][1]}px,${PARTS[i][2]}px)`,opacity:0},{transform:'none',opacity:1}],650+i*110,900));
+ go($('.tile')[0],[{opacity:0},{opacity:1}],1250,600);
+ go($('#aura')[0],[{transform:'scale(.5)',opacity:0},{transform:'scale(1)',opacity:1}],1150,1600);
+ $('#word span').forEach((el,i)=>go(el,[{transform:`translateX(${(i-4)*14}px)`,opacity:0,filter:'blur(8px)'},{transform:'none',opacity:1,filter:'blur(0)'}],1450+Math.abs(i-4)*55,1100));
+ go($('#sub')[0],[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],2150,700);
+ go($('#load')[0],[{opacity:0},{opacity:1}],500,500);
+ go($('#bar i')[0],[{transform:'scaleX(0)'},{transform:'scaleX(.35)',offset:.25},{transform:'scaleX(.7)',offset:.6},{transform:'scaleX(1)'}],500,2800,INOUT);
+ const state=$('#state')[0];
+ [['Drucker wird verbunden',1500],['Bereit',2950]].forEach(([t,ms])=>timers.push(setTimeout(()=>state.textContent=t,ms)));
+ if(!location.hash)timers.push(setTimeout(()=>me===run&&finish(),3600));
+}
+function finish(){
+ if(splash.hidden)return;timers.forEach(clearTimeout);
+ const stage=document.getElementById('stage');
+ stage.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:700,easing:INOUT,fill:'forwards'});
+ splash.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards',easing:INOUT}).finished.then(()=>splash.hidden=true,()=>{});
+ [['#rail',-24,0],['#nav',-32,0],['.hero',0,24],['#start',0,40],['#side',-32,0],['main',0,24],['#info',32,0]].forEach(([q,x,y],i)=>document.querySelector(q).animate(
+  [{transform:`translate(${x}px,${y}px)`,opacity:0},{transform:'none',opacity:1}],{duration:900,delay:180+i*80,easing:EXPO,fill:'backwards'}));
+}
+splash.onclick=finish;
+const box=document.getElementById('colors');
+[['Bambu Grün','#00ae42'],['Eisblau','#6cc8ff'],['Violett','#a78bfa'],['Bernstein','#f5b942'],['Pink','#ff6fae'],['Rot','#ff5a4f']].forEach(([name,c],i)=>{
+ const b=document.createElement('button');b.title=name;b.style.background=c;if(!i)b.className='on';
+ b.onclick=()=>{document.documentElement.style.setProperty('--accent',c);box.querySelectorAll('button').forEach(x=>x.className='');b.className='on'};box.append(b)});
+const again=document.createElement('button');again.textContent='▶ Start';again.style.cssText='width:auto;height:auto;border-radius:7px;padding:0 6px';again.onclick=play;box.append(again);
+const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(t=>t.onclick=()=>tabs.forEach(x=>x.classList.toggle('on',x===t)));
+// Start und Arbeitsbereich umschalten
+const rail=[...document.querySelectorAll('#rail button')],app=document.getElementById('app');
+const show=i=>{app.classList.toggle('home',i===0);rail.forEach((b,j)=>b.classList.toggle('on',i===j))};
+rail.forEach((b,i)=>b.onclick=()=>show(i));document.getElementById('new').onclick=()=>show(1);
+play();
+if(location.hash)setTimeout(finish,0);
+</script></body></html>

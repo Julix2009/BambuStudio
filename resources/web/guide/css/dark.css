@@ -6,7 +6,7 @@
 
 body
 {
-	background-color:#3E3E45;
+	background-color:#1F2323;
 	color: #efeff0;
 }
 
@@ -58,7 +58,7 @@ body
 /*----Region---*/
 .RegionItem:hover
 {
-	background-color:#4C4C55;
+	background-color:#2C3131;
 }
 
 .RegionSelected:hover

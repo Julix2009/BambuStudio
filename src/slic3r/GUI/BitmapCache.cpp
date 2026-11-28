@@ -351,12 +351,12 @@ wxBitmap* BitmapCache::load_svg(const std::string &light_bitmap_name, unsigned t
         replaces["\"#262E30\""] = "\"#EFEFF0\"";
         replaces["\"#323A3D\""] = "\"#B3B3B5\"";
         replaces["\"#808080\""] = "\"#818183\"";
-        //replaces["\"#ACACAC\""] = "\"#54545A\"";
-        replaces["\"#CECECE\""] = "\"#54545B\"";
+        //replaces["\"#ACACAC\""] = "\"#2A2F2E\"";
+        replaces["\"#CECECE\""] = "\"#2A2F2F\"";
         replaces["\"#6B6B6B\""] = "\"#818182\"";
         replaces["\"#909090\""] = "\"#FFFFFF\"";
         replaces["\"#00FF00\""] = "\"#FF0000\"";
-        replaces["\"#F1F1F1\""] = "\"#36363B\"";
+        replaces["\"#F1F1F1\""] = "\"#151718\"";
         replaces["\"#DBDBDB\""] = "\"#4A4A51\"";
     }
     if (!new_color.empty())

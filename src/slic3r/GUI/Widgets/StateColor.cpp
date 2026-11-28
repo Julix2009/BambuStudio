@@ -7,7 +7,7 @@ static bool operator<(wxColour const &l, wxColour const &r) { return l.GetRGBA()
 
 // Light → dark color mapping
 static std::map<wxColour, wxColour> gDarkColors{
-    {ThemeColor::BrandGreen,  "#21A452"},/*green*/
+    {ThemeColor::BrandGreen,  "#00AE42"},/*green*/
     {ThemeColor::BrandGreenPressed, "#1C8A46"},
     {ThemeColor::BrandGreenHovered, "#37B865"},
     // {"#1F8EEA", "#2778D2"},/*blue*/ -- dead, only used by disabled Notebook.cpp:80 OnPaint
@@ -19,34 +19,34 @@ static std::map<wxColour, wxColour> gDarkColors{
     {"#E5E7EB", "#374151"},/*gray200 -> gray800*/
     {ThemeColor::TextMuted,   "#818183"},/*gray -> */    // same hex as Grey700
     {ThemeColor::TextMutedBright, "#B7B7BB"}, // #fff @ 60% opacity over Grey300's dark mapping
-    {"#ACACAC", "#54545A"},/*gray -> */
-    {ThemeColor::Grey300,     "#4C4C55"},/*gray -> */
-    {ThemeColor::Grey350,     "#3E3E45"},
+    {"#ACACAC", "#2A2F2E"},/*gray -> */
+    {ThemeColor::Grey300,     "#2C3131"},/*gray -> */
+    {ThemeColor::Grey350,     "#1F2323"},
     {ThemeColor::TextSecondary, "#E5E5E4"}, // #323A3D
     {ThemeColor::TextDisabled,  "#5A5A5A"}, // #909090
-    {ThemeColor::White,       "#2D2D31"},
-    {ThemeColor::Grey200,     "#36363C"},
-    {ThemeColor::Grey250,     "#36363B"},
-    {"#3B4446", "#2D2D30"},
-    {ThemeColor::Grey400,     "#54545B"},
-    {"#DBFDD5", "#3B3B40"},
+    {ThemeColor::White,       "#0B0C0C"},
+    {ThemeColor::Grey200,     "#151717"},
+    {ThemeColor::Grey250,     "#151718"},
+    {"#3B4446", "#0B0C0D"},
+    {ThemeColor::Grey400,     "#2A2F2F"},
+    {"#DBFDD5", "#1B1E1E"},
     {"#000000", "#FFFFFE"},
-    {"#F4F4F4", "#36363D"},
-    {"#F7F7F7", "#333337"},
+    {"#F4F4F4", "#151719"},
+    {"#F7F7F7", "#121414"},
     {"#DBDBDB", "#4A4A51"},
     {ThemeColor::LightGreen,  "#283232"},
     {"#323A3C", "#E5E5E6"},
     {"#6B6B6A", "#B3B3B5"},
     {"#303A3C", "#E5E5E5"},
-    {"#FEFFFF", "#242428"},
-    {ThemeColor::Grey450,     "#2D2D29"}, // #A6A9AA
+    {"#FEFFFF", "#050606"},
+    {ThemeColor::Grey450,     "#0B0C0A"}, // #A6A9AA
     {"#363636", "#B2B3B5"},
     {"#F0F0F1", "#404040"},
-    {ThemeColor::Grey500,     "#53545A"},
+    {ThemeColor::Grey500,     "#2A2F2D"},
     {"#D7E8DE", "#1F2B27"},
     {"#2B3436", "#808080"},
     {"#ABABAB", "#ABABAB"},
-    {"#D9D9D9", "#2D2D32"},
+    {"#D9D9D9", "#0B0C0E"},
     {"#EBF9F0", "#293F34"},
     {"#DBFDE7", "#1F3529"},
     {"#ADADAD", "#D2D2D2"}

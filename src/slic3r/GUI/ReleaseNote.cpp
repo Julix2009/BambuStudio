@@ -326,7 +326,7 @@ void ReleaseNoteDialog::show_release_note()
     // It also sets html font-size to 10px and body font to -apple-system-body, which Chromium ignores,
     // so body text falls back to 10px; set it explicitly.
     bool is_dark = wxGetApp().dark_mode();
-    std::string theme_script = std::string("document.body.style.backgroundColor='") + (is_dark ? "#36363C" : "#F8F8F8") + "';"
+    std::string theme_script = std::string("document.body.style.backgroundColor='") + (is_dark ? "#151717" : "#F8F8F8") + "';"
                              + "document.body.style.color='" + (is_dark ? "#FFFFFF" : "#000000") + "';"
                              + "document.body.style.fontSize='14px';";
     WebView::RunScript(m_vebview_release_note, theme_script);

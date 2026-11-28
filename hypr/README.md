@@ -1,45 +1,49 @@
 # Hyprland fork of Bambu Studio
 
-Branch `hyprland`, based on upstream `v02.09.02.62` (2.9.2).
+Branch `hyprland`, based on upstream `v02.09.02.62` (2.9.2). Built and run
+natively on Arch Linux, native Wayland with GPU rendering.
+
+## Build and run
+
+    sudo pacman -S --needed base-devel cmake ninja git gtk3 webkit2gtk-4.1 \
+        gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav \
+        libsecret libsoup3 wayland wayland-protocols mesa glu eglexternalplatform \
+        extra-cmake-modules nasm yasm texinfo
+    ./hypr/build.sh            # about 1 h the first time
+    ./hypr/run.sh              # or "Bambu Studio (Hyprland)" in the launcher
+    ./hypr/install-launcher.sh # adds the launcher entry
+
+The app needs an English locale (en_US.UTF-8 / en_GB.UTF-8 in /etc/locale.gen).
 
 ## Changes
 
-- Native Wayland instead of forced XWayland (`GDK_BACKEND=wayland,x11`)
-- wxWidgets and the bundled GLEW built with EGL
-- `deps/wxWidgets/0002-wayland-fixes.patch`: GL subsurface follows its widget
-  (position, hide/show), popup menus are no longer clamped to global coordinates
+Wayland and GPU
+- Native Wayland instead of forced XWayland, wxWidgets and GLEW built with EGL
+- `deps/wxWidgets/0002-wayland-fixes.patch`: GL subsurface follows its widget,
+  popup menus are placed correctly, the GL surface is presented opaque
+- GL is only initialized with the app's own context current. GTK/WebKit leave
+  their EGL context current on the GUI thread, so the shaders used to end up
+  in a foreign context and the 3D view stayed empty
+- Web views start black instead of flashing white
+- Build fixes for Arch: Boost.Locale with CMake 4.5, OSMesa optional
 
-Start: `./hypr/run.sh`
+Look
+- Black theme with Bambu green, also in the 3D view and the top bars
+- Start page: hero with greeting and live printer values (`HyprStatus.cpp`,
+  `resources/web/homepage3/{css/hypr.css,js/hypr.js}`)
+- Startup animation inside the window (start page), plays once per start
 
-Fallback: `GDK_BACKEND=x11 ./hypr/run.sh`
+Usability
+- Fan control dialog: Close button and Escape (no title bar on Hyprland)
+- Minimum window size fits half of a 4K screen at scale 2
 
-## Build
-
-    sudo pacman -S --needed podman distrobox
-    ./hypr/build.sh
-
-## Test status (2026-11-28)
-
-Works: native Wayland, 3D view, picking, rotating, slicing, Preview, Home,
-login, network plugin, printer connection (X2D), camera live view, Device page,
-AMS dryness dialog, Filament Manager, Project, Calibration, File menu,
-dropdowns, tooltips, scale 2 and scale 1 monitor.
-
-Open:
-- Fan control dialog (modal wxDialog) cannot be closed: no title bar on
-  Hyprland, Escape does nothing. Workaround: close-window keybind
-- Window narrower than its minimum width of 1000 px: empty strip next to the
-  3D view, notifications cut off
-- Untested: starting a print, controlling the printer, a clean build with the
-  wxWidgets patch
-
-## Next
-
-1. Hyprland window rules for dialogs and popups
-2. UI polish and theming
-3. Startup time and 3D view smoothness (measure first)
+Debugging: `BAMBU_PLAIN_LOG=1 ./hypr/run.sh` writes readable logs to
+`~/.config/BambuStudio/log`.
 
 ## Updating from upstream
 
-    git fetch upstream --tags
-    git rebase <new-tag>
+    ./hypr/update.sh   # rebases onto the newest release and rebuilds
+
+## Design
+
+`hypr/design/mockup.html` is the clickable design draft the app follows.

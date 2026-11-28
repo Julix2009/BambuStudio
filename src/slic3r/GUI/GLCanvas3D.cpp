@@ -119,7 +119,7 @@ static const float SLIDER_RIGHT_MARGIN          = 124.0f;
 static const float SLIDER_BOTTOM_MARGIN         = 64.0f;
 
 float GLCanvas3D::DEFAULT_BG_LIGHT_COLOR[3] = { 0.906f, 0.906f, 0.906f };
-float GLCanvas3D::DEFAULT_BG_LIGHT_COLOR_DARK[3] = { 0.329f, 0.329f, 0.353f };
+float GLCanvas3D::DEFAULT_BG_LIGHT_COLOR_DARK[3] = { 0.035f, 0.040f, 0.040f };
 float GLCanvas3D::ERROR_BG_LIGHT_COLOR[3] = { 0.753f, 0.192f, 0.039f };
 float GLCanvas3D::ERROR_BG_LIGHT_COLOR_DARK[3] = { 0.753f, 0.192f, 0.039f };
 
@@ -8621,6 +8621,11 @@ bool GLCanvas3D::_set_current(bool force_update)
     if (!m_context || !m_canvas) {
         return false;
     }
+#ifdef __WXGTK__
+    // WebKitGTK makes its own EGL contexts current on the GUI thread, so ours
+    // cannot be assumed to still be current.
+    force_update = true;
+#endif
     if (m_dirty_context || force_update) {
         const auto rt = m_canvas->SetCurrent(*m_context);
         if (rt) {

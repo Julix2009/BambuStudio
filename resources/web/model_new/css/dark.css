@@ -5,12 +5,12 @@
 
 html, body
 {
-	background-color: #242428;
+	background-color: #050606;
 	color: #B3B3B5;
 }
 
 .topTool {
-  background-color: #242428;
+  background-color: #050606;
 }
 
 .returnBtn img {
@@ -19,7 +19,7 @@ html, body
 }
 
 input {
-  background-color: #242428;
+  background-color: #050606;
   color: #B3B3B5;
 }
 
@@ -28,7 +28,7 @@ input {
 }
 
 .accessory-rule-wrapper {
-  background-color: #242428;
+  background-color: #050606;
   border: 1px solid rgba(255, 255, 255, 0.247);
 }
 .accessory-rule-title {
@@ -58,7 +58,7 @@ input {
 
     --ck-content-font-color: var(--ck-custom-white);
 
-    --ck-color-base-background: #242428;
+    --ck-color-base-background: #050606;
     --ck-color-base-border: hsl(240, 4%, 24%);
 
     --ck-color-focus-border: hsl(208, 90%, 62%);

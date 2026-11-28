@@ -99,6 +99,7 @@ public:
     void OnClose(wxCloseEvent& evt);
 
     wxTimer * m_LoginUpdateTimer{nullptr};
+    wxTimer   m_hypr_timer; // printer values for the start page
     void OnFreshLoginStatus(wxTimerEvent &event);
 
 public:

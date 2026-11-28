@@ -2725,7 +2725,8 @@ static LogEncOptions s_get_log_enc_opts()
         assert(0 && "get_value_from_config failed");
     }// there are file errors
 
-    enc_options.enc_type = LogEncOptions::LOG_ENC_AES_256_CBC;
+    // BAMBU_PLAIN_LOG=1 writes readable logs, for debugging this fork
+    enc_options.enc_type = wxGetEnv("BAMBU_PLAIN_LOG", nullptr) ? LogEncOptions::LOG_ENC_NONE : LogEncOptions::LOG_ENC_AES_256_CBC;
     if (enc_options.enc_type == LogEncOptions::LOG_ENC_AES_256_CBC) {
         std::string enc_key_url;
         std::string enc_key_host_env;
@@ -3600,7 +3601,8 @@ bool GUI_App::on_init_inner()
     ScopeGuard delete_scrn([&scrn]() {
         if (scrn) scrn->Destroy();
     });
-    const bool show_splash_screen = true;
+    // hypr/run.sh draws its own startup animation
+    const bool show_splash_screen = !wxGetEnv("BAMBU_HYPR_SPLASH", nullptr);
     if (show_splash_screen) {
         PERF_TRACE("startup.show_splash");
         // make a bitmap with dark grey banner on the left side
@@ -4597,6 +4599,11 @@ bool GUI_App::tabs_as_menu() const
 
 wxSize GUI_App::get_min_size() const
 {
+#ifdef __WXGTK__
+    // Tiling window managers decide the size, half of a 1920 px wide logical
+    // screen minus gaps must fit.
+    return wxSize(76 * m_em_unit, 49 * m_em_unit);
+#endif
     return wxSize(std::max(1000, 76*m_em_unit), std::max(600, 49 * m_em_unit));
 }
 

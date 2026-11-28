@@ -34,13 +34,14 @@
     }
 
 
+    var PARTS = [['M35.0999 73.4637V26.7924H61.6615V63.0147Z', 0, -34], ['M65.7826 26.7924V50.1337L92.3441 60.5939V26.7924Z', 34, 0],
+                 ['M65.7826 54.5925V101.264H92.3441V65.0528Z', 0, 34], ['M35.0999 101.264V77.9339L61.6615 67.4736V101.264Z', -34, 0]];
+
     // Startup animation: once per app start, fades into the start page.
     function splash() {
         try { if (sessionStorage.getItem('hyprSplash')) return; sessionStorage.setItem('hyprSplash', '1'); } catch (e) {}
         if (!document.body.animate) return;
-        var EXPO = 'cubic-bezier(.16,1,.3,1)', INOUT = 'cubic-bezier(.76,0,.24,1)';
-        var parts = [['M35.0999 73.4637V26.7924H61.6615V63.0147Z', 0, -34], ['M65.7826 26.7924V50.1337L92.3441 60.5939V26.7924Z', 34, 0],
-                     ['M65.7826 54.5925V101.264H92.3441V65.0528Z', 0, 34], ['M35.0999 101.264V77.9339L61.6615 67.4736V101.264Z', -34, 0]];
+        var parts = PARTS;
         var box = el('div'); box.id = 'HyprSplash';
         box.innerHTML = '<div class="aura"></div><div class="bed"></div><div class="horizon"></div><div class="stage">' +
             '<svg viewBox="0 0 128 128"><rect class="tile" width="128" height="128" rx="28" fill="#00ae42"/>' +
@@ -49,6 +50,28 @@
             '<div class="word">' + 'BAMBU LAB'.split('').map(function (c) { return '<span>' + (c === ' ' ? '&nbsp;' : c) + '</span>'; }).join('') + '</div>' +
             '<div class="sub">STUDIO</div></div><div class="load"><i></i></div>';
         document.body.appendChild(box);
+        // Bambu loads its profiles on the GUI thread for a few seconds after the
+        // window appears. Until that is done no frame reaches the screen, so wait
+        // for smooth frames before starting, otherwise only the end is visible.
+        whenSmooth(function () { play(box); });
+    }
+
+    function whenSmooth(start) {
+        var last = 0, good = 0, begun = Date.now(), started = false;
+        var go = function () { if (!started) { started = true; start(); } };
+        var tick = function (now) {
+            good = last && now - last < 34 ? good + 1 : 0;
+            last = now;
+            if (good >= 12 || Date.now() - begun > 9000) go();
+            else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
+    function play(box) {
+        var EXPO = 'cubic-bezier(.16,1,.3,1)', INOUT = 'cubic-bezier(.76,0,.24,1)';
+        var parts = PARTS;
+        box.classList.add('on');
         var q = function (s) { return box.querySelectorAll(s); };
         var go = function (node, frames, delay, duration, easing) { return node.animate(frames, { delay: delay, duration: duration, easing: easing || EXPO, fill: 'both' }); };
         go(q('.horizon')[0], [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 0, 1100);
@@ -68,6 +91,8 @@
             if (done) return; done = true;
             q('.stage')[0].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }], { duration: 650, easing: INOUT, fill: 'forwards' });
             box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: INOUT, fill: 'forwards' }).onfinish = function () { box.remove(); };
+            // the left menu is another web view, it lifts its cover on this signal
+            try { localStorage.setItem('hyprSplashDone', String(Date.now())); } catch (e) {}
             Array.prototype.forEach.call(document.querySelectorAll('#HyprHero, #HomeFullArea > div'), function (n, i) {
                 n.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 150 + i * 90, easing: EXPO, fill: 'backwards' });
             });

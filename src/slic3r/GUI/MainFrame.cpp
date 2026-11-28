@@ -498,6 +498,7 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
 
     SetMinSize(min_size/*wxSize(760, 490)*/);
     SetSize(wxSize(FromDIP(1200), FromDIP(800)));
+    hypr_hide_bars_for_splash();
 
     Layout();
 
@@ -5282,6 +5283,37 @@ void SettingsDialog::on_dpi_changed(const wxRect& suggested_rect)
     Refresh();
 }
 
+
+void MainFrame::hypr_hide_bars_for_splash()
+{
+    if (!wxGetEnv("BAMBU_HYPR_SPLASH", nullptr))
+        return;
+    SetBackgroundColour(*wxBLACK); // nothing light may show while the bars are hidden
+    m_topbar->Hide();
+    m_tabpanel->GetBtnsListCtrl()->Hide();
+    if (m_webview)
+        m_webview->hypr_show_left_menu(false);
+    // fallbacks: another tab got opened (no animation there), or the page
+    // never reported back
+    m_hypr_bars_timer.Bind(wxEVT_TIMER, [this](wxTimerEvent &) {
+        if (m_tabpanel->GetSelection() != tpHome || ++m_hypr_bars_ticks > 60)
+            hypr_show_bars();
+    });
+    m_hypr_bars_timer.Start(250);
+}
+
+void MainFrame::hypr_show_bars()
+{
+    m_hypr_bars_timer.Stop();
+    if (m_webview)
+        m_webview->hypr_show_left_menu(true);
+    if (m_topbar->IsShown() && m_tabpanel->GetBtnsListCtrl()->IsShown())
+        return;
+    m_topbar->Show();
+    m_tabpanel->GetBtnsListCtrl()->Show();
+    m_tabpanel->Layout();
+    Layout();
+}
 
 } // GUI
 } // Slic3r

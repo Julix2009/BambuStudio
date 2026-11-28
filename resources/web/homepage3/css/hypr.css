@@ -30,27 +30,27 @@ body.hypr-home #MenuBtnBlock { display: none !important; }
 .searchBar { background: var(--h-panel) !important; border-color: var(--h-edge) !important; }
 @keyframes h-rise { from { opacity: 0; transform: translateY(26px); } }
 
-/* startup animation, shown once per app start inside the start page */
-#HyprSplash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer; background: #000;
-    display: flex; align-items: center; justify-content: center; }
-#HyprSplash .bed { position: absolute; left: 50%; top: 58%; width: 220vw; height: 90vh; margin-left: -110vw;
-    transform-origin: 50% 0; opacity: 0;
-    background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(ellipse 35% 70% at 50% 0, #000, transparent); }
-#HyprSplash .horizon { position: absolute; left: 15%; right: 15%; top: 58%; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--h-accent), transparent); }
-#HyprSplash .aura { position: absolute; left: 50%; top: 42%; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(0,174,66,.22), transparent 62%); }
-#HyprSplash .stage { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: -8vh; }
-#HyprSplash svg { width: 132px; height: 132px; overflow: visible; }
-#HyprSplash .word { margin-top: 40px; font-weight: 200; font-size: 32px; white-space: nowrap; display: flex; }
-#HyprSplash .word span { display: inline-block; margin: 0 .26em; }
-#HyprSplash .sub { margin-top: 12px; font-size: 11px; letter-spacing: .55em; padding-left: .55em; color: var(--h-dim); }
-#HyprSplash .load { position: absolute; bottom: 8vh; left: 50%; width: 240px; margin-left: -120px; height: 1px;
-    background: rgba(255,255,255,.12); overflow: hidden; }
-#HyprSplash .load i { display: block; width: 80px; height: 1px; background: var(--h-accent);
-    animation: h-load 1.1s cubic-bezier(.65,0,.35,1) infinite; }
-@keyframes h-load { from { transform: translateX(-80px); } to { transform: translateX(240px); } }
-/* nothing moves until the app delivers smooth frames, see whenSmooth() in hypr.js */
+/* startup animation (hypr.js), in the spirit of the Claude Code app and WidgetDeck */
+#HyprSplash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
+    background: radial-gradient(ellipse 120% 100% at 50% 45%, #07140c, #020403); }
 #HyprSplash:not(.on) > * { visibility: hidden; }
+#HyprSplash .stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; white-space: nowrap; }
+#HyprSplash .stage > * { position: absolute; left: 0; top: 0; }
+#HyprSplash .logo { width: 112px; height: 112px; overflow: visible; will-change: transform; }
+#HyprSplash .tile { fill: var(--h-accent); }
+#HyprSplash .part { fill: #fff; transform-origin: 64px 64px; }
+#HyprSplash .line { display: flex; transform: translateY(-50%); line-height: 1.3; color: #f4f6f5; }
+#HyprSplash .line span { display: inline-block; white-space: pre; }
+#HyprSplash .title { font-size: 64px; font-weight: 600; letter-spacing: -.01em; }
+#HyprSplash .greet { font-size: 38px; font-weight: 300; }
+#HyprSplash .accent { color: var(--h-accent); font-weight: 700; text-shadow: 0 0 24px rgba(0,174,66,.45); }
+#HyprSplash .underline { top: 30px; height: 3px; border-radius: 2px; background: var(--h-accent); transform-origin: 0 50%; }
+#HyprSplash .halo { width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,174,66,.26), transparent); }
+#HyprSplash .ring { width: 150px; height: 150px; border-radius: 50%; border: 1.5px solid var(--h-accent); }
+#HyprSplash .shine { width: 90px; height: 120px; background: radial-gradient(closest-side, rgba(210,255,225,.35), transparent); }
+#HyprSplash .glow { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; will-change: transform, opacity;
+    background: radial-gradient(closest-side, rgba(0,174,66,.11), transparent); }
+#HyprSplash .g1 { left: -14vmax; top: -22vmax; }
+#HyprSplash .g2 { right: -18vmax; bottom: -30vmax; }
+#HyprSplash .g3 { left: calc(50% - 31vmax); top: calc(50% - 31vmax); }
+html.hypr-splashing, html.hypr-splashing body { overflow: hidden !important; }

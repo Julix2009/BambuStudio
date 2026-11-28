@@ -470,6 +470,13 @@ public:
     bool get_enable_print_status();
     //BBS
     void update_side_button_style();
+
+    // Hyprland fork: the bars stay hidden while the start page plays its
+    // startup animation (hypr.js), see hypr_show_bars()
+    void hypr_hide_bars_for_splash();
+    void hypr_show_bars();
+    wxTimer m_hypr_bars_timer;
+    int     m_hypr_bars_ticks{0};
     void update_slice_print_status(SlicePrintEventType event, bool can_slice = true, bool can_print = true);
     void update_helio_button_state();
 

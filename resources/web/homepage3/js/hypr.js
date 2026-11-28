@@ -34,71 +34,146 @@
     }
 
 
-    var PARTS = [['M35.0999 73.4637V26.7924H61.6615V63.0147Z', 0, -34], ['M65.7826 26.7924V50.1337L92.3441 60.5939V26.7924Z', 34, 0],
-                 ['M65.7826 54.5925V101.264H92.3441V65.0528Z', 0, 34], ['M35.0999 101.264V77.9339L61.6615 67.4736V101.264Z', -34, 0]];
+    // the four parts of the Bambu Lab mark (resources/images/BambuStudio.svg)
+    var PARTS = ['M35.0999 73.4637V26.7924H61.6615V63.0147Z', 'M65.7826 26.7924V50.1337L92.3441 60.5939V26.7924Z',
+                 'M65.7826 54.5925V101.264H92.3441V65.0528Z', 'M35.0999 101.264V77.9339L61.6615 67.4736V101.264Z'];
 
-    // Startup animation: once per app start, fades into the start page.
+    // tells the app to show its bars again (hidden during the animation)
+    function barsBack() {
+        try { SendWXMessage(JSON.stringify({ command: 'hypr_splash_done' })); } catch (e) {}
+    }
+
+    // Startup animation, in the spirit of the Claude Code app and WidgetDeck:
+    // the logo spins in and unfolds, the name pops in letter by letter, then
+    // everything collapses into a short greeting and zooms away.
     function splash() {
-        try { if (sessionStorage.getItem('hyprSplash')) return; sessionStorage.setItem('hyprSplash', '1'); } catch (e) {}
-        if (!document.body.animate) return;
-        var parts = PARTS;
-        var box = el('div'); box.id = 'HyprSplash';
-        box.innerHTML = '<div class="aura"></div><div class="bed"></div><div class="horizon"></div><div class="stage">' +
-            '<svg viewBox="0 0 128 128"><rect class="tile" width="128" height="128" rx="28" fill="#00ae42"/>' +
-            '<rect class="line" x=".6" y=".6" width="126.8" height="126.8" rx="28" fill="none" stroke="#00ae42" pathLength="1" stroke-dasharray="1"/>' +
-            parts.map(function (p) { return '<path class="part" d="' + p[0] + '" fill="#fff"/>'; }).join('') + '</svg>' +
-            '<div class="word">' + 'BAMBU LAB'.split('').map(function (c) { return '<span>' + (c === ' ' ? '&nbsp;' : c) + '</span>'; }).join('') + '</div>' +
-            '<div class="sub">STUDIO</div></div><div class="load"><i></i></div>';
+        try { if (sessionStorage.getItem('hyprSplash')) return barsBack(); sessionStorage.setItem('hyprSplash', '1'); } catch (e) {}
+        if (!document.body.animate) return barsBack();
+        var box = el('div');
+        box.id = 'HyprSplash';
+        document.documentElement.classList.add('hypr-splashing'); // no scrollbar over the animation
         document.body.appendChild(box);
         // Bambu loads its profiles on the GUI thread for a few seconds after the
-        // window appears. Until that is done no frame reaches the screen, so wait
-        // for smooth frames before starting, otherwise only the end is visible.
+        // window appears. No frame reaches the screen until that is done, so wait
+        // for smooth frames, otherwise only the end of the animation is visible.
         whenSmooth(function () { play(box); });
     }
 
     function whenSmooth(start) {
         var last = 0, good = 0, begun = Date.now(), started = false;
-        var go = function () { if (!started) { started = true; start(); } };
         var tick = function (now) {
             good = last && now - last < 34 ? good + 1 : 0;
             last = now;
-            if (good >= 12 || Date.now() - begun > 9000) go();
-            else requestAnimationFrame(tick);
+            if (!started && (good >= 12 || Date.now() - begun > 9000)) { started = true; start(); }
+            else if (!started) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
     }
 
     function play(box) {
-        var EXPO = 'cubic-bezier(.16,1,.3,1)', INOUT = 'cubic-bezier(.76,0,.24,1)';
-        var parts = PARTS;
+        var T = 3300;
+        var POP = 'cubic-bezier(.34,1.56,.64,1)', GLIDE = 'cubic-bezier(.7,0,.2,1)', OUT = 'cubic-bezier(.16,1,.3,1)';
+        var letters = function (text, cls) {
+            return text.split('').map(function (c) { return '<span class="' + (cls || '') + '">' + (c === ' ' ? '&nbsp;' : c) + '</span>'; }).join('');
+        };
+        box.innerHTML =
+            '<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>' +
+            '<div class="stage"><div class="halo"></div><div class="ring"></div><div class="ring"></div>' +
+            '<svg class="logo" viewBox="0 0 128 128"><rect class="tile" width="128" height="128" rx="30"/>' +
+            PARTS.map(function (d) { return '<path class="part" d="' + d + '"/>'; }).join('') + '</svg>' +
+            '<div class="line title">' + letters('Bambu Studio') + '</div>' +
+            '<div class="line greet">' + letters('Bereit zum ') + letters('Drucken', 'accent') + letters('.') + '</div>' +
+            '<div class="underline"></div><div class="shine"></div></div>';
         box.classList.add('on');
-        var q = function (s) { return box.querySelectorAll(s); };
-        var go = function (node, frames, delay, duration, easing) { return node.animate(frames, { delay: delay, duration: duration, easing: easing || EXPO, fill: 'both' }); };
-        go(q('.horizon')[0], [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 0, 1100);
-        go(q('.bed')[0], [{ transform: 'perspective(520px) rotateX(64deg) translateY(-64px)', opacity: 0 }, { transform: 'perspective(520px) rotateX(64deg)', opacity: 1 }], 100, 2600);
-        go(q('.line')[0], [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 150, 900, INOUT);
-        Array.prototype.forEach.call(q('.part'), function (p, i) {
-            go(p, [{ transform: 'translate(' + parts[i][1] + 'px,' + parts[i][2] + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 650 + i * 110, 900);
+        var q = function (s) { return box.querySelectorAll(s); }, one = function (s) { return box.querySelector(s); };
+        var anims = [];
+        // frames: [time in ms, properties, easing until the next frame]
+        var track = function (node, frames) {
+            var keys = frames.map(function (f) { var k = {}; for (var p in f[1]) k[p] = f[1][p]; k.offset = f[0] / T; k.easing = f[2] || 'linear'; return k; });
+            if (frames[0][0] > 0) { var first = {}; for (var p in frames[0][1]) first[p] = frames[0][1][p]; first.offset = 0; keys.unshift(first); }
+            if (frames[frames.length - 1][0] < T) { var lastk = {}; var lf = frames[frames.length - 1][1]; for (var p2 in lf) lastk[p2] = lf[p2]; lastk.offset = 1; keys.push(lastk); }
+            anims.push(node.animate(keys, { duration: T, fill: 'both' }));
+        };
+        var at = function (x, y, scale, rot) { return 'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px) rotate(' + (rot || 0) + 'deg) scale(' + (scale == null ? 1 : scale) + ')'; };
+
+        var title = one('.title'), greet = one('.greet'), size = 112;
+        var bigX = -(title.offsetWidth + 28) / 2, small = 0.42, smallX = -(greet.offsetWidth + 16) / 2;
+        title.style.left = (bigX + size / 2 + 28) + 'px';
+        greet.style.left = (smallX + size * small / 2 + 16) + 'px';
+        var line = one('.underline');
+        line.style.left = (smallX + size * small / 2 + 16) + 'px';
+        line.style.width = greet.offsetWidth + 'px';
+
+        // 1) the logo spins in, the four parts pop open one after another
+        track(one('.logo'), [
+            [0, { transform: at(0, 0, 0.2, -160), opacity: 0 }, OUT],
+            [700, { transform: at(0, 0, 1.25, 0), opacity: 1 }, GLIDE],
+            [1250, { transform: at(bigX, 0, 1, 0) }],
+            [1900, { transform: at(bigX, 0, 1, 8) }, GLIDE],
+            [2450, { transform: at(smallX, 0, small, 360) }]]);
+        Array.prototype.forEach.call(q('.part'), function (part, i) {
+            var t = 260 + i * 90;
+            track(part, [[t, { transform: 'scale(0)' }, POP], [t + 420, { transform: 'scale(1)' }]]);
         });
-        go(q('.tile')[0], [{ opacity: 0 }, { opacity: 1 }], 1250, 600);
-        go(q('.aura')[0], [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 1150, 1600);
-        Array.prototype.forEach.call(q('.word span'), function (c, i) {
-            go(c, [{ transform: 'translateX(' + (i - 4) * 14 + 'px)', opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], 1450 + Math.abs(i - 4) * 55, 1100);
+        track(one('.halo'), [
+            [0, { transform: at(0, 0, 0.2), opacity: 0 }, OUT], [650, { transform: at(0, 0, 1.15), opacity: 1 }, GLIDE],
+            [1250, { transform: at(bigX, 0, 0.9), opacity: 0.7 }], [1900, { transform: at(bigX, 0, 0.9) }, GLIDE],
+            [2450, { transform: at(smallX, 0, 0.5), opacity: 0.85 }]]);
+        Array.prototype.forEach.call(q('.ring'), function (ring, i) {
+            var t = 420 + i * 170;
+            track(ring, [[t, { transform: at(0, 0, 0.3), opacity: 0 }], [t + 1, { transform: at(0, 0, 0.3), opacity: 0.55 - i * 0.2 }, OUT],
+                         [t + 900, { transform: at(0, 0, 3.2), opacity: 0 }]]);
         });
-        go(q('.sub')[0], [{ opacity: 0 }, { opacity: 1 }], 2150, 700);
+
+        // 2) the name pops in letter by letter, a shine runs over it, then it flies off
+        Array.prototype.forEach.call(q('.title span'), function (c, i) {
+            var enter = 800 + i * 38, leave = 1830 + i * 20;
+            track(c, [[enter, { transform: 'translateY(.55em) rotate(8deg)', opacity: 0 }, POP],
+                      [enter + 440, { transform: 'none', opacity: 1 }],
+                      [leave, { transform: 'none', opacity: 1 }, 'cubic-bezier(.5,0,1,.5)'],
+                      [leave + 250, { transform: 'translateY(-.6em) rotate(-4deg)', opacity: 0 }]]);
+        });
+        track(one('.shine'), [[1350, { transform: at(bigX, 0), opacity: 0 }, 'ease-in'],
+                              [1500, { transform: at(bigX + 120, 0), opacity: 0.7 }],
+                              [1850, { transform: at(-bigX + 60, 0), opacity: 0 }]]);
+
+        // 3) the greeting, then a line draws itself underneath (WidgetDeck)
+        Array.prototype.forEach.call(q('.greet span'), function (c, i) {
+            var enter = 2200 + i * 26;
+            track(c, [[enter, { transform: 'translateY(.7em)', opacity: 0 }, POP], [enter + 400, { transform: 'none', opacity: 1 }]]);
+        });
+        track(line, [[2700, { transform: 'scaleX(0)' }, 'cubic-bezier(.65,0,.35,1)'], [3150, { transform: 'scaleX(1)' }]]);
+
+        // slowly drifting glow in the background
+        Array.prototype.forEach.call(q('.glow'), function (g, i) {
+            anims.push(g.animate([{ transform: 'translate(0,0) scale(.9)', opacity: 0 }, { opacity: 1, offset: 0.2 },
+                                  { transform: 'translate(' + [60, -70, 20][i] + 'px,' + [-30, 25, -50][i] + 'px) scale(1.15)', opacity: 0.9 }],
+                                 { duration: T + 600, fill: 'both', easing: 'ease-out' }));
+        });
+
         var done = false;
         var finish = function () {
-            if (done) return; done = true;
-            q('.stage')[0].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }], { duration: 650, easing: INOUT, fill: 'forwards' });
-            box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: INOUT, fill: 'forwards' }).onfinish = function () { box.remove(); };
+            if (done) return;
+            done = true;
+            barsBack();
+            document.documentElement.classList.remove('hypr-splashing');
+            var out = { duration: 520, fill: 'forwards', easing: 'cubic-bezier(.6,0,.2,1)' };
+            one('.stage').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], out);
+            box.style.pointerEvents = 'none';
+            box.animate([{ opacity: 1 }, { opacity: 0 }], out).onfinish = function () {
+                box.remove();
+                document.removeEventListener('keydown', finish, true);
+            };
             // the left menu is another web view, it lifts its cover on this signal
             try { localStorage.setItem('hyprSplashDone', String(Date.now())); } catch (e) {}
             Array.prototype.forEach.call(document.querySelectorAll('#HyprHero, #HomeFullArea > div'), function (n, i) {
-                n.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 150 + i * 90, easing: EXPO, fill: 'backwards' });
+                n.animate([{ opacity: 0, transform: 'translateY(30px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+                          { duration: 620, delay: 90 + i * 55, easing: POP, fill: 'backwards' });
             });
         };
         box.onclick = finish;
-        setTimeout(finish, 3500);
+        document.addEventListener('keydown', finish, true);
+        anims[0].finished.then(finish, function () {});
     }
 
     function show(s) {

@@ -2009,6 +2009,13 @@ void WebViewPanel::OnScriptMessage(wxWebViewEvent& evt)
     if (wxGetApp().get_mode() == comDevelop)
         wxLogMessage("Script message received; value = %s, handler = %s", evt.GetString(), evt.GetMessageHandler());
 
+    // Hyprland fork: the startup animation on the start page has ended
+    if (source == WebRequestSource::Internal && evt.GetString().Contains("\"hypr_splash_done\"")) {
+        if (wxGetApp().mainframe)
+            wxGetApp().mainframe->hypr_show_bars();
+        return;
+    }
+
     std::string response = wxGetApp().handle_web_request(evt.GetString().ToUTF8().data(), source);
     if (response.empty()) return;
 

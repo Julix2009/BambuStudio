@@ -100,6 +100,16 @@ public:
 
     wxTimer * m_LoginUpdateTimer{nullptr};
     wxTimer   m_hypr_timer; // printer values for the start page
+
+    // Hyprland fork: the left menu is hidden while the startup animation plays
+    void hypr_show_left_menu(bool show)
+    {
+        if (m_browserLeft && m_browserLeft->IsShown() != show) {
+            m_browserLeft->Show(show);
+            Layout();
+        }
+    }
+
     void OnFreshLoginStatus(wxTimerEvent &event);
 
 public:
